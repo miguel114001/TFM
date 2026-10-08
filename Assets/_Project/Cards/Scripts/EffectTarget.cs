@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace AnadaEterna.Core
+namespace AnadaEterna.Cards
 {
     public enum EffectTarget
     {
