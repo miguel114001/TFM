@@ -1,22 +1,19 @@
-# Registre de tasques — Sistema de cartes (versió 3)
+# Registre de tasques — Sistema de cartes (versió 4)
 
-> **Com traspassar-ho a GitHub Projects:** la secció "Èpica" és el cos de la issue èpica. Cada secció `T0…T11` és una sub-issue d'aquesta èpica; les subtasques són les caselles `- [ ]` dins del cos de cada tasca. Sense estimació d'hores. Aquesta versió substitueix la segona.
+> **Com traspassar-ho a GitHub Projects:** la secció "Èpica" és el cos de la issue èpica. Cada secció `T0…T11` és una sub-issue d'aquesta èpica; les subtasques són les caselles `- [ ]` dins del cos de cada tasca. Sense estimació d'hores. Aquesta versió substitueix la tercera.
 
-## Canvis respecte de la versió 2
-| Versió 2 | Versió 3 |
+> **Atenció amb el tauler:** la issue #7 del tauler encara porta el títol i les subtasques de la **versió 2** ("T5 — Banc de proves i primera carta jugable"). En la numeració vigent, aquell contingut és **T6**. Cal reanomenar la #7 i substituir-ne les subtasques pel text de T6 d'aquest document, i comprovar que les sub-issues T7–T9 no tenen també el text antic.
+
+## Canvis respecte de la versió 3
+| Versió 3 | Versió 4 |
 |---|---|
-| T0, T1 | Fetes. T1 conté ara el registre de decisions. |
-| T2 `CardData` | T2, ajustada: claus de text en lloc de text directe i sense camp d'objectiu. |
-| T3 Context i objectiu provisional | T3, ajustada: interfícies a Core, objecte de context i enumerat d'objectius. |
-| T4 Classe base i primer efecte | T4, ajustada: cada efecte publica el nom del seu marcador. |
-| T5 Banc de proves | **Dividida** en T5 (entrades d'efecte a la carta) i T6 (executor provisional i banc de proves). |
-| T6 Segon efecte | T7. |
-| T7 Reutilització i validacions | T8. |
-| — | **T9 nova:** textos amb claus. |
-| T8 Baralla | T10. |
-| T9 Verificació | T11. |
-
-La versió 2 tenia un forat: cap tasca afegia la llista d'efectes a `CardData`, i el banc de proves la necessitava. Ara ho cobreix T5.
+| T2–T5 pendents | Fetes (tancades per l'usuari). Subtasques marcades; les que no consten com a fetes porten "(a confirmar)". |
+| T2: `OnValidate` amb claus no buides | **No implementat** al `CardData` actual (el cost usa `[Min(0)]`). Subtasca oberta "(a confirmar)": descartar-la o fer-la. |
+| T3: enumerat d'objectius pendent de ubicar | Decidit: `EffectTarget` viu a `AnadaEterna.Cards`. |
+| T3: "jugador provisional i dos enemics provisionals" | A T3 només es crea la classe `ProvisionalCharacter`. Les **instàncies** (un jugador i dos enemics) es creen a l'escena a T6. |
+| T4: mètode d'execució sense nom | Nom decidit: `ApplyEffect`. El marcador es publica amb `PlaceholderName`. |
+| T5: estructura d'entrada sense nom | Nom decidit: `EffectEntry`. |
+| T6: sense decisions explícites | S'hi afegeixen les decisions pendents com a subtasques (executor, aleatorietat provisional, entrades invàlides, energia provisional, controls, resultat). |
 
 ---
 
@@ -42,6 +39,8 @@ La versió 2 tenia un forat: cap tasca afegia la llista d'efectes a `CardData`, 
 
 **Ordre previst:** T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10 → T11. T9 depèn de T4 i T5. T10 només depèn de T2, així que es pot fer en paral·lel.
 
+**Estat:** T0–T5 fetes. Següent: T6.
+
 **Criteri de finalització de l'èpica**
 - [ ] Es pot crear una carta des del menú d'Unity i editar-la a l'Inspector.
 - [ ] Una carta executa els seus efectes sobre els objectius al banc de proves, en l'ordre de la llista.
@@ -51,18 +50,34 @@ La versió 2 tenia un forat: cap tasca afegia la llista d'efectes a `CardData`, 
 - [ ] Es poden afegir i eliminar cartes de la baralla del jugador.
 - [ ] Cap error ni warning a la consola; convencions complertes.
 
-## Registre de decisions (T1)
+## Registre de decisions
 
 | Id | Decisió |
 |---|---|
-| D1 | `CardData` té clau de nom, clau de descripció i cost enter. No té camp d'objectiu. |
+| D1 | `CardData` té clau de nom, clau de descripció, cost enter i imatge. No té camp d'objectiu. |
 | D1b | La descripció és una plantilla amb marcadors amb nom (p. ex. "Deal {damage} damage") omplerta en execució amb els valors de les entrades. |
 | D1c | Claus de text escrites a mà, només en anglès per ara. Taula central en JSON, a Core. El sistema de localització real es deixa per més endavant, si hi ha temps. |
 | D2 | Cada entrada d'efecte té referència a `CardEffectData`, quantitat (enter) i objectiu. L'objectiu es declara a l'entrada. Objectius: ell mateix, enemic triat, tots els enemics i enemic aleatori. Només l'enemic triat obliga a seleccionar. Es poden barrejar entrades. Camps fixos mínims, revisables quan aparegui el segon efecte. |
-| D2c | L'asset de l'efecte publica el nom del seu marcador i es completa amb la quantitat de l'entrada. |
+| D2c | L'asset de l'efecte publica el nom del seu marcador (`PlaceholderName`) i es completa amb la quantitat de l'entrada. |
 | D3 | Interfícies dels efectes a Core. Els efectes reben un objecte de context (font, objectius resolts, valors de l'entrada) i actuen amb operacions directes. Combat valida si una carta es pot jugar; la carta només exposa el cost i si requereix selecció. |
 | D4 | Executor central fi a Combat (l'antic `EffectResolver`). Els efectes s'executen de manera síncrona i llencen esdeveniments. Les entrades s'executen sempre en l'ordre de la llista. |
+| D4b | Els esdeveniments els llença el personatge que rep l'operació. Es programaran quan hi hagi un consumidor. |
 | Dependències | Core, després Cards, després Combat. Cards no depèn de Combat. |
+
+**Decisions d'implementació preses durant T2–T5**
+
+| Tema | Decisió |
+|---|---|
+| Ubicació de `EffectTarget` | `Cards/Scripts/`, namespace `AnadaEterna.Cards`. No és a Core perquè `EffectContext` no l'usa. |
+| Contractes a Core | `ICharacter` (només `TakeDamage`) i `EffectContext` (`readonly struct`: `Source`, `Targets`, `Amount`). |
+| Mètode d'execució dels efectes | `ApplyEffect(EffectContext)`. |
+| Nom del marcador | Propietat abstracta de només lectura `PlaceholderName`, fixa al codi de cada efecte. |
+| Estructura d'entrada | `EffectEntry`: `struct` serialitzable (no pot ser `readonly struct`, Unity no serialitza camps de només lectura), camps privats `[SerializeField]` (`effect`, `amount`, `target`) i propietats de només lectura. |
+| Quantitat | `[Min(0)]`. Un efecte que curi o redueixi un valor seria un altre efecte, no una quantitat negativa. |
+| `RequiresSelection` | Propietat calculada en consultar-la, sense guardar-ne el resultat, per no tenir una dada derivada que es pugui desfasar en editar la carta. No compten les entrades sense efecte ni amb objectiu `None`. |
+| Llista d'entrades | `List<EffectEntry>` inicialitzada a la declaració perquè mai sigui `null` (cartes creades per codi). |
+| Prefixos d'assets | `Card_` per a cartes, `Effect_` per a efectes. |
+| Enumerat `EffectTarget` | `None = 0`, `Self = 1`, `SelectedEnemy = 2`, `AllEnemies = 3`, `RandomEnemy = 4`. Nous valors, sempre al final. |
 
 ## Definició de feta (comuna a totes les tasques)
 - [ ] Compila sense errors ni warnings nous.
@@ -91,70 +106,71 @@ Tauler creat, entorn comprovat, confirmació de les caselles d'Unity i fitxers d
 
 ---
 
-## T2 — `CardData` mínim (`ScriptableObject`)
+## T2 — `CardData` mínim (`ScriptableObject`) (FETA)
 
 **Descripció:** primera peça de dades. Claus de text i cost, sense efectes encara.
 
 **Subtasques**
-- [ ] Crear `CardData` a `Assets/_Project/Cards/Scripts/` amb el namespace `AnadaEterna.Cards`.
-- [ ] Camps `[SerializeField] private`: clau del nom, clau de la descripció (text escrit a mà) i cost enter, exposats amb propietats de només lectura.
-- [ ] `[CreateAssetMenu]` amb una ruta de menú coherent i nom per defecte amb prefix `Card_`.
-- [ ] Validació a l'Editor (`OnValidate`): el cost no pot ser negatiu i les claus no poden estar buides.
-- [ ] Crear la primera carta d'exemple a `Cards/Data/` (nom provisional, p. ex. `Card_Strike`).
-- [ ] Comprovar a l'Inspector que es pot editar i que no hi ha warnings.
+- [x] Crear `CardData` a `Assets/_Project/Cards/Scripts/` amb el namespace `AnadaEterna.Cards`.
+- [x] Camps `[SerializeField] private`: clau del nom, clau de la descripció (text escrit a mà), cost enter i imatge, exposats amb propietats de només lectura.
+- [x] `[CreateAssetMenu]` amb una ruta de menú coherent i nom per defecte amb prefix `Card_`.
+- [x] El cost no pot ser negatiu (`[Min(0)]`).
+- [ ] Validació de claus no buides a l'Editor (`OnValidate`). **(a confirmar)** No consta al `CardData` actual. Decidir si es descarta o es fa; en tot cas l'avís de clau inexistent a la taula arriba a T9.
+- [x] Crear la primera carta d'exemple a `Cards/Data/` (`Card_Strike`).
+- [x] Comprovar a l'Inspector que es pot editar i que no hi ha warnings.
 
 **Depèn de:** T1.
-**Criteri de finalització:** es crea una carta des del menú i es pot editar sense errors. L'avís de clau inexistent a la taula arriba a T9.
+**Criteri de finalització:** es crea una carta des del menú i es pot editar sense errors.
 
 ---
 
-## T3 — Contractes a Core i objectius provisionals
+## T3 — Contractes a Core i objectius provisionals (FETA)
 
-**Descripció:** definir què necessita un efecte per executar-se sense que Cards depengui de Combat, i crear els objectius provisionals per provar-ho.
+**Descripció:** definir què necessita un efecte per executar-se sense que Cards depengui de Combat, i crear el personatge provisional per provar-ho.
 
 **Subtasques**
-- [ ] Decidir on viu l'enumerat d'objectius (Core o Cards): ell mateix, enemic triat, tots els enemics i enemic aleatori. Nous valors, sempre al final.
-- [ ] Definir a `AnadaEterna.Core` la interfície de "rep dany". Les altres operacions s'afegeixen quan un efecte les necessiti.
-- [ ] Definir l'objecte de context d'execució: font, objectius ja resolts i valors de l'entrada.
-- [ ] Comprovar la direcció de dependències (Core, Cards, Combat) revisant els `using`.
-- [ ] Crear un jugador provisional i dos enemics provisionals, només amb vida, que implementen la interfície. Marcar-ho clarament com a provisional.
-- [ ] Comentari de documentació breu (en anglès) als contractes.
+- [x] Decidir on viu l'enumerat d'objectius: `AnadaEterna.Cards`. Valors: ell mateix, enemic triat, tots els enemics i enemic aleatori. Nous valors, sempre al final.
+- [x] Definir a `AnadaEterna.Core` la interfície de "rep dany" (`ICharacter`). Les altres operacions s'afegeixen quan un efecte les necessiti.
+- [x] Definir l'objecte de context d'execució (`EffectContext`): font, objectius ja resolts i valors de l'entrada.
+- [x] Comprovar la direcció de dependències (Core, Cards, Combat) revisant els `using`.
+- [x] Crear el personatge provisional (`ProvisionalCharacter`, només amb vida) que implementa la interfície, marcat com a provisional. Les instàncies (un jugador i dos enemics) es creen a l'escena a T6.
+- [ ] Comentari de documentació breu (en anglès) als contractes. **(a confirmar)**
 
 **Depèn de:** T1.
 **Criteri de finalització:** un efecte pot rebre el que necessita sense conèixer el combat real.
 
 ---
 
-## T4 — Classe base dels efectes i primer efecte (dany)
+## T4 — Classe base dels efectes i primer efecte (dany) (FETA)
 
 **Descripció:** base comuna dels efectes i primer efecte concret. Aquí comença la reutilització de codi.
 
 **Subtasques**
-- [ ] Crear `CardEffectData` com a `ScriptableObject` abstracte a `Cards/Scripts/`.
-- [ ] Mètode d'execució síncron que rep el context de T3.
-- [ ] Cada efecte publica el nom del seu marcador per a la descripció (p. ex. `damage`).
-- [ ] **Efectes sense estat mutable:** l'asset és compartit per totes les cartes que l'usen.
-- [ ] Decidir qui llença els esdeveniments: l'operació de la interfície o l'executor.
-- [ ] Decidir el nom de la classe concreta i el prefix dels assets d'efecte (p. ex. `DamageEffectData`).
-- [ ] Implementar l'efecte de dany i crear-ne l'asset (un per efecte, no un per valor).
-- [ ] Documentar en poques línies com es crea un efecte nou.
+- [x] Crear `CardEffectData` com a `ScriptableObject` abstracte a `Cards/Scripts/`.
+- [x] Mètode d'execució síncron `ApplyEffect` que rep el context de T3.
+- [x] Cada efecte publica el nom del seu marcador per a la descripció (`PlaceholderName`; p. ex. `damage`).
+- [x] **Efectes sense estat mutable:** l'asset és compartit per totes les cartes que l'usen.
+- [x] Decidir qui llença els esdeveniments: el personatge que rep l'operació (D4b), a programar quan hi hagi consumidor.
+- [x] Nom de la classe concreta i prefix dels assets d'efecte: `DamageEffectData`, prefix `Effect_`.
+- [x] Implementar l'efecte de dany a `Cards/Scripts/Effects/` i crear-ne l'asset `Effect_Damage` a `Cards/Data/Effects/` (un per efecte, no un per valor).
+- [ ] Documentar en poques línies com es crea un efecte nou. **(a confirmar)**
 
 **Depèn de:** T3.
 **Criteri de finalització:** existeix un efecte funcional sobre el contracte de context.
 
 ---
 
-## T5 — Entrades d'efecte a la carta
+## T5 — Entrades d'efecte a la carta (FETA)
 
 **Descripció:** la carta referencia els seus efectes i aporta els valors.
 
 **Subtasques**
-- [ ] Definir l'estructura d'entrada: referència a `CardEffectData`, quantitat (enter) i objectiu. Camps fixos mínims.
-- [ ] Afegir a `CardData` la llista d'entrades, que s'executen sempre en l'ordre de la llista.
-- [ ] Propietat derivada: la carta requereix selecció si alguna entrada té l'objectiu "enemic triat".
-- [ ] La carta exposa el cost i si requereix selecció. Combat valida; Cards no depèn de Combat.
-- [ ] Assignar a `Card_Strike` una entrada de dany a l'enemic triat.
-- [ ] Comprovar l'Inspector per defecte amb la llista d'entrades.
+- [x] Definir l'estructura d'entrada `EffectEntry`: referència a `CardEffectData`, quantitat (enter, `[Min(0)]`) i objectiu. Camps fixos mínims.
+- [x] Afegir a `CardData` la llista d'entrades, que s'executen sempre en l'ordre de la llista.
+- [x] Propietat derivada `RequiresSelection`: la carta requereix selecció si alguna entrada té l'objectiu "enemic triat".
+- [x] La carta exposa el cost i si requereix selecció. Combat valida; Cards no depèn de Combat.
+- [x] Assignar a `Card_Strike` una entrada de dany a l'enemic triat (`Effect_Damage`, quantitat 6, `SelectedEnemy`; valors provisionals).
+- [x] Comprovar l'Inspector per defecte amb la llista d'entrades.
 
 **Depèn de:** T2 i T4.
 **Criteri de finalització:** una carta defineix els seus efectes amb quantitat i objectiu, i sap si requereix selecció.
@@ -165,12 +181,22 @@ Tauler creat, entorn comprovat, confirmació de les caselles d'Unity i fitxers d
 
 **Descripció:** executor fi i escena de prova per jugar una carta de punta a punta. **Tot el que es crea aquí és provisional** i serà substituït pel sistema de Combat real.
 
+**Decisions a prendre abans de començar (cap no està confirmada; es resolen amb l'usuari)**
+- [ ] Nom de l'executor i on viu (a `Combat/Scripts/Provisional/`).
+- [ ] Font d'aleatorietat provisional per a "enemic aleatori". L'aleatorietat reproduïble amb seed és de l'èpica de Combat (decisió oberta nº 8).
+- [ ] Què fa l'executor amb una entrada d'objectiu `None` o sense efecte (p. ex. saltar-la avisant per consola, o aturar tota la carta).
+- [ ] On viu l'energia provisional (p. ex. un camp del component del banc de proves).
+- [ ] Com es juga la carta: un `[ContextMenu]` no admet paràmetres, així que no serveix per triar l'enemic per si sol; cal un camp serialitzat d'enemic triat o botons simples. No s'escull tecnologia d'entrada ni d'UI definitiva.
+- [ ] Resultat de jugar una carta (p. ex. un `bool` i la causa del rebuig per consola).
+
 **Subtasques**
 - [ ] Executor fi provisional: rep la carta, la font i l'enemic triat; resol els objectius concrets (incloent-hi tots els enemics i l'aleatori), construeix el context i executa les entrades en ordre, de manera síncrona.
 - [ ] Flux de jugar una carta: validar (energia provisional senzilla i selecció), descomptar el cost i executar. La validació real serà de Combat.
 - [ ] Crear l'escena a `Assets/_Project/Scenes/` (nom provisional; encara no hi ha convenció).
+- [ ] Afegir a l'escena un jugador i dos enemics amb `ProvisionalCharacter`.
 - [ ] Controls mínims: triar un enemic quan cal, jugar la carta i mostrar el resultat. La solució més simple, sense tecnologia de UI definitiva.
 - [ ] Provar `Card_Strike`: aplica el dany a l'enemic triat.
+- [ ] Provar que sense energia suficient o sense enemic triat la carta no es juga.
 - [ ] Marcar tot el codi provisional.
 - [ ] **Revisió de la iteració A:** anotar què es repeteix i què incomoda abans de generalitzar.
 
@@ -202,8 +228,8 @@ Tauler creat, entorn comprovat, confirmació de les caselles d'Unity i fitxers d
 
 **Subtasques**
 - [ ] Crear una segona carta que reutilitzi el mateix asset d'efecte amb una quantitat diferent.
-- [ ] Comprovar que l'Inspector mostra bé la llista d'entrades i que és còmode d'editar.
-- [ ] Validacions a l'Editor: llista buida, entrada sense efecte i dues entrades del mateix efecte que xoquen en el nom del marcador.
+- [ ] Comprovar que l'Inspector mostra bé la llista d'entrades i que és còmode d'editar. Recordatori: en afegir una entrada a la llista, Unity duplica l'última, de manera que el nou element pot heretar un objectiu que no s'ha tocat.
+- [ ] Validacions a l'Editor: llista buida, entrada sense efecte, entrada amb objectiu `None` i dues entrades del mateix efecte que xoquen en el nom del marcador.
 - [ ] Decidir si cada efecte declara els objectius que admet i, si és així, avisar quan una entrada n'usa un que no admet.
 - [ ] Provar les dues cartes al banc de proves.
 

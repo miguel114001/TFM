@@ -8,6 +8,7 @@ namespace AnadaEterna.Combat
         [SerializeField] private int maxHealth = 20;
         private int currentHealth;
         public int CurrentHealth => this.currentHealth;
+        public bool IsAlive => this.currentHealth > 0;
 
         private void Awake()
         {
@@ -16,11 +17,11 @@ namespace AnadaEterna.Combat
 
         public void TakeDamage(int damage)
         {
-            // this.currentHealth -= damage;
-            // if (this.currentHealth < 0)
-            // {
-            //     this.currentHealth = 0;
-            // }
+            this.currentHealth -= damage;
+            if (this.currentHealth < 0)
+            {
+                this.currentHealth = 0;
+            }
         }
 
     }
