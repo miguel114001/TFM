@@ -34,9 +34,9 @@ Unity 6.3 LTS project (Universal 2D / URP). Roguelike deckbuilder developed as a
 
 ## Cards system decisions (confirmed)
 
-- **Texts:** `CardData` stores a name key and a description key (handwritten text keys), never literal text. English only for now; the real localization system (Catalan, Spanish) is deferred and optional. English texts live in one central JSON table in Core.
+- **Texts:** `CardData` stores a name key (`cardName`) and a description key (`cardDescription`) (handwritten text keys), never literal text. English only for now; the real localization system (Catalan, Spanish) is deferred and optional. English texts live in one central JSON table in Core.
 - **Description:** a template with named placeholders (for example "Deal {damage} damage"), filled at runtime from the card's effect entries. Each effect asset publishes its own placeholder name.
-- **Card data:** `CardData` has an integer cost and a list of effect entries, executed in list order. Each entry holds a reference to a `CardEffectData` asset, an integer amount and a target (fixed minimal fields; revisit when the second effect appears).
+- **Card data:** `CardData` has an integer cost (`cardCost`, `[Min(0)]`), an image (`cardImage`, `Sprite`) and a list of effect entries, executed in list order. Serialized fields are private with `[SerializeField]` and use the `card` prefix: `cardName`, `cardDescription`, `cardCost`, `cardImage` (the name of the effect entries field is not decided yet). Each entry holds a reference to a `CardEffectData` asset, an integer amount and a target (fixed minimal fields; revisit when the second effect appears).
 - **Targets:** Self, SelectedEnemy, AllEnemies, RandomEnemy (append new enum values at the end). The target is declared on the entry, not on the effect asset. Only SelectedEnemy makes the player pick an enemy: a card requires selection if any entry targets SelectedEnemy. Cards may mix entries.
 - **What an effect sees:** interfaces in Core (for example something that can receive damage) and an execution context object (source, resolved targets, entry values). Effects act through direct operations on those interfaces.
 - **Playability:** Combat validates it (energy and selection), deducts the energy and runs the card. `CardData` only exposes its cost and whether it requires selection.
