@@ -89,8 +89,20 @@ namespace AnadaEterna.Combat
         {
             if (TryPlayCard(card))
             {
-                Debug.Log($"Played '{card.name}'. Energy left: {energy}");
+                Debug.Log($"Played '{CardTextFormatter.GetName(card)}': {CardTextFormatter.GetDescription(card)} Energy left: {energy}");
             }
+        }
+
+        [ContextMenu("Log Card Text")]
+        private void LogCardText()
+        {
+            if (card == null)
+            {
+                Debug.LogWarning("Card is not assigned.");
+                return;
+            }
+
+            Debug.Log($"{CardTextFormatter.GetName(card)}: {CardTextFormatter.GetDescription(card)}");
         }
 
     }

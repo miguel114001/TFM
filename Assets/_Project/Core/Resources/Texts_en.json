@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "key": "card.strike.name", "text": "Strike" },
+    { "key": "card.strike.description", "text": "Deal {damage} damage." },
+    { "key": "card.leech.name", "text": "Leech" },
+    { "key": "card.leech.description", "text": "Deal {damage} damage. Heal {heal} health." }
+  ]
+}

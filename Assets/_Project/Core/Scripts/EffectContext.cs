@@ -1,4 +1,3 @@
-using UnityEngine;
 using System.Collections.Generic;
 
 namespace AnadaEterna.Core
@@ -7,13 +6,13 @@ namespace AnadaEterna.Core
     {
         public ICharacter Source { get; }
         public IReadOnlyList<ICharacter> Targets { get; }
-        public int Damage { get; }
+        public int Amount { get; }
 
-        public EffectContext(ICharacter source, IReadOnlyList<ICharacter> targets, int damage)
+        public EffectContext(ICharacter source, IReadOnlyList<ICharacter> targets, int amount)
         {
             Source = source;
             Targets = targets;
-            Damage = damage;
+            Amount = amount;
         }
     }
 }
