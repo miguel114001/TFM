@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Cards.CardData
   cardName: card.strike.name
   cardDescription: card.strike.description
-  cardCost: 2
+  cardCost: 1
   cardImage: {fileID: 0}
   effectEntries:
   - effect: {fileID: 11400000, guid: 2679cb41272a9824daab320429bdd17d, type: 2}
-    amount: 6
+    amount: 9
     target: 2

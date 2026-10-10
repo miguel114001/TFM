@@ -22,6 +22,23 @@ namespace AnadaEterna.Combat
             {
                 this.currentHealth = 0;
             }
+            Debug.Log($"{this.name} took {damage} damage. Health: {this.currentHealth}/{this.maxHealth}", this);
+        }
+
+        public void Heal(int amount)
+        {
+            this.currentHealth += amount;
+            if (this.currentHealth > this.maxHealth)
+            {
+                this.currentHealth = this.maxHealth;
+            }
+            Debug.Log($"{this.name} healed {amount}. Health: {this.currentHealth}/{this.maxHealth}", this);
+        }
+
+        [ContextMenu("Hurt self")]
+        public void HurtSelf()
+        {
+            this.TakeDamage(10);
         }
 
     }

@@ -1,4 +1,3 @@
-using UnityEngine;
 
 namespace AnadaEterna.Core
 {
@@ -6,5 +5,6 @@ namespace AnadaEterna.Core
     {
         bool IsAlive { get; }
         void TakeDamage(int damage);
+        void Heal(int amount);
     }
 }
