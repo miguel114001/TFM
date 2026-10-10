@@ -155,7 +155,7 @@ MonoBehaviour:
   selectedEnemy: {fileID: 1902213381}
   card: {fileID: 11400000, guid: b25ce0f6ee4e7ec44bdd4f7aacba031f, type: 2}
   energy: 3
-  starterDeck: {fileID: 11400000, guid: 4b94969f25a223549b4de3d053f8f604, type: 2}
+  starterDeck: {fileID: 0}
 --- !u!4 &2099549
 Transform:
   m_ObjectHideFlags: 0
