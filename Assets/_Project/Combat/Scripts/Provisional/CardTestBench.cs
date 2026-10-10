@@ -12,7 +12,9 @@ namespace AnadaEterna.Combat
         [SerializeField] private ProvisionalCharacter selectedEnemy;
         [SerializeField] private CardData card;
         [SerializeField, Min(0)] private int energy = 3;
+        [SerializeField] private DeckData starterDeck;
 
+        private Deck deck;
 
         public bool TryPlayCard(CardData cardToPlay)
         {
@@ -103,6 +105,77 @@ namespace AnadaEterna.Combat
             }
 
             Debug.Log($"{CardTextFormatter.GetName(card)}: {CardTextFormatter.GetDescription(card)}");
+        }
+
+        [ContextMenu("Build Deck")]
+        private void BuildDeck()
+        {
+            deck = new Deck(starterDeck);
+            Debug.Log($"Deck built with {deck.Count} cards.");
+        }
+
+        [ContextMenu("Add Card To Deck")]
+        private void AddCardToDeck()
+        {
+            if (deck == null)
+            {
+                Debug.LogWarning("Deck is not built, build the deck first.");
+                return;
+            }
+
+            if (card == null)
+            {
+                Debug.LogWarning("Card is not assigned.");
+                return;
+            }
+
+            var added = deck.AddCard(card);
+            Debug.Log($"Add result: {(added != null)}. Deck now has {deck.Count} cards.");
+        }
+
+        [ContextMenu("Remove Card From Deck")]
+        private void RemoveCardFromDeck()
+        {
+            if (deck == null)
+            {
+                Debug.LogWarning("Deck is not built, build the deck first.");
+                return;
+            }
+
+            CardInstance instance = null;
+            foreach (var cardInstance in deck.DeckCards)
+            {
+                if (cardInstance.Data == card)
+                {
+                    instance = cardInstance;
+                    break;
+                }
+            }
+
+            if (instance == null)
+            {
+                Debug.LogWarning("No instance of the assigned card found in the deck.");
+                return;
+            }
+
+            Debug.Log($"Remove result: {deck.RemoveCard(instance)}. Deck now has {deck.Count} cards.");
+        }
+
+        [ContextMenu("Log Deck")]
+        private void LogDeck()
+        {
+            if (deck == null)
+            {
+                Debug.LogWarning("Deck is not built, build the deck first.");
+                return;
+            }
+
+            Debug.Log($"Deck has {deck.Count} cards.");
+            for (int i = 0; i < deck.DeckCards.Count; i++)
+            {
+                Debug.Log($"[{i}] {deck.DeckCards[i].Data.name}");
+            }
+            Debug.Log($"Copies of the assigned card: {deck.CountOf(card)}");
         }
 
     }
