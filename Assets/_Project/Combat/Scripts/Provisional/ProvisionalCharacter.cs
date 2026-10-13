@@ -6,33 +6,33 @@ namespace AnadaEterna.Combat
     public class ProvisionalCharacter : MonoBehaviour, ICharacter
     {
         [SerializeField] private int maxHealth = 20;
-        private int currentHealth;
-        public int CurrentHealth => this.currentHealth;
-        public bool IsAlive => this.currentHealth > 0;
+        public int CurrentHealth { get; private set; }
+        public int MaxHealth => this.maxHealth;
+        public bool IsAlive => this.CurrentHealth > 0;
 
         private void Awake()
         {
-            this.currentHealth = this.maxHealth;
+            this.CurrentHealth = this.maxHealth;
         }
 
         public void TakeDamage(int damage)
         {
-            this.currentHealth -= damage;
-            if (this.currentHealth < 0)
+            this.CurrentHealth -= damage;
+            if (this.CurrentHealth < 0)
             {
-                this.currentHealth = 0;
+                this.CurrentHealth = 0;
             }
-            Debug.Log($"{this.name} took {damage} damage. Health: {this.currentHealth}/{this.maxHealth}", this);
+            Debug.Log($"{this.name} took {damage} damage. Health: {this.CurrentHealth}/{this.maxHealth}", this);
         }
 
         public void Heal(int amount)
         {
-            this.currentHealth += amount;
-            if (this.currentHealth > this.maxHealth)
+            this.CurrentHealth += amount;
+            if (this.CurrentHealth > this.maxHealth)
             {
-                this.currentHealth = this.maxHealth;
+                this.CurrentHealth = this.maxHealth;
             }
-            Debug.Log($"{this.name} healed {amount}. Health: {this.currentHealth}/{this.maxHealth}", this);
+            Debug.Log($"{this.name} healed {amount}. Health: {this.CurrentHealth}/{this.maxHealth}", this);
         }
 
         [ContextMenu("Hurt self")]

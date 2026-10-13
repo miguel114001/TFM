@@ -7,7 +7,7 @@ namespace AnadaEterna.Combat
 { //PROVISIONAL: replaced by the real Combat system
     public static class CardExecutor
     {
-        public static void Execute(CardData card, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies)
+        public static void Execute(CardData card, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies, RandomStream randomStream)
         {
             if (card == null)
             {
@@ -21,7 +21,7 @@ namespace AnadaEterna.Combat
                     Debug.LogWarning("Effect or target is null.", card);
                     continue;
                 }
-                var targets = ResolveTargets(entry.Target, source, selectedEnemy, enemies);
+                var targets = ResolveTargets(entry.Target, source, selectedEnemy, enemies, randomStream);
                 if (targets == null || targets.Count == 0)
                 {
                     Debug.LogWarning("No valid targets found.", card);
@@ -31,7 +31,7 @@ namespace AnadaEterna.Combat
                 entry.Effect.ApplyEffect(context);
             }
         }
-        private static List<ICharacter> ResolveTargets(EffectTarget target, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies)
+        private static List<ICharacter> ResolveTargets(EffectTarget target, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies, RandomStream randomStream)
         {
             switch (target)
             {
@@ -65,7 +65,12 @@ namespace AnadaEterna.Combat
                     var aliveCandidates = GetAliveEnemies(enemies);
                     if (aliveCandidates.Count > 0)
                     {
-                        var randomIndex = Random.Range(0, aliveCandidates.Count);
+                        if (randomStream == null)
+                        {
+                            Debug.LogWarning("Random stream is null.");
+                            return new List<ICharacter>();
+                        }
+                        var randomIndex = randomStream.Next(0, aliveCandidates.Count);
                         return new List<ICharacter> { aliveCandidates[randomIndex] };
                     }
                     Debug.LogWarning("No living enemies available for random selection.");
