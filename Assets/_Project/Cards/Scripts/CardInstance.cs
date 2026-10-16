@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 
 namespace AnadaEterna.Cards
 {
@@ -5,6 +6,9 @@ namespace AnadaEterna.Cards
     {
         private readonly CardData data;
         public CardData Data => data;
+        public int CardCost => data.CardCost;
+        public IReadOnlyList<EffectEntry> EffectEntries => data.EffectEntries;
+        public bool RequiresSelection => data.RequiresSelection;
 
         public CardInstance(CardData data)
         {

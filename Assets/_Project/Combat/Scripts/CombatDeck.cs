@@ -121,7 +121,11 @@ namespace AnadaEterna.Combat
             return discardedCount;
         }
 
-        
+        public bool IsInHand(CardInstance card)
+        {
+            //returns true if card is in hand, otherwise false
+            return this.hand.Contains(card);
+        }
 
     }
 }

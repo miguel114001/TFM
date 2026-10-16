@@ -4,10 +4,10 @@ using AnadaEterna.Core;
 using System.Collections.Generic;
 
 namespace AnadaEterna.Combat
-{ //PROVISIONAL: replaced by the real Combat system
+{
     public static class CardExecutor
     {
-        public static void Execute(CardData card, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies, RandomStream randomStream)
+        public static void Execute(CardInstance card, ICharacter source, ICharacter selectedEnemy, IReadOnlyList<ICharacter> enemies, RandomStream randomStream)
         {
             if (card == null)
             {
@@ -18,13 +18,13 @@ namespace AnadaEterna.Combat
             {
                 if (entry.Effect == null || entry.Target == EffectTarget.None)
                 {
-                    Debug.LogWarning("Effect or target is null.", card);
+                    Debug.LogWarning("Effect or target is null.", card.Data);
                     continue;
                 }
                 var targets = ResolveTargets(entry.Target, source, selectedEnemy, enemies, randomStream);
                 if (targets == null || targets.Count == 0)
                 {
-                    Debug.LogWarning("No valid targets found.", card);
+                    Debug.LogWarning("No valid targets found.", card.Data);
                     continue;
                 }
                 var context = new EffectContext(source, targets, entry.Amount);

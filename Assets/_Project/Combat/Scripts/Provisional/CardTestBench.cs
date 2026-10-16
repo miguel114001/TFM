@@ -2,124 +2,22 @@ using UnityEngine;
 using AnadaEterna.Cards;
 using AnadaEterna.Core;
 using System.Collections.Generic;
+using System;
 
 namespace AnadaEterna.Combat
-{ //PROVISIONAL: replaced by the real Combat system
+{
     public class CardTestBench : MonoBehaviour
     {
-        [SerializeField] private ProvisionalCharacter player;
-        [SerializeField] private List<ProvisionalCharacter> enemies;
-        [SerializeField] private ProvisionalCharacter selectedEnemy;
         [SerializeField] private CardData card;
-        [SerializeField, Min(0)] private int energy = 3;
         [SerializeField] private DeckData starterDeck;
-        [SerializeField] private int runSeedValue = 0;
-        [SerializeField] PlayerCharacterData playerData;
+        [SerializeField] private PlayerCharacterData playerData;
+        [SerializeField] private CardData strikeCard;
+        [SerializeField] private CardData leechCard;
+        private const int controllerTestDeckSize = 12;
+        private const int testEnemyCount = 3;
+        private const int testEnemyHealth = 30;
 
         private Deck deck;
-        private RunSeed runSeed;
-        private RandomStream randomStream;
-
-        private RandomStream GetCombatStream()
-        {
-            if (randomStream == null)
-            {
-                int seedValue = runSeedValue;
-                if (seedValue == 0)
-                {
-                    seedValue = Random.Range(int.MinValue, int.MaxValue);
-                    if (seedValue == 0)
-                    {
-                        seedValue = 1; // 0 in the Inspector means "random", so a logged 0 could not be replayed
-                    }
-                }
-
-                runSeed = new RunSeed(seedValue);
-                randomStream = runSeed.CreateStream("combat");
-                Debug.Log($"Run seed: {runSeed.Value}. Set it in runSeedValue to repeat this run.");
-            }
-
-            return randomStream;
-        }
-
-        public bool TryPlayCard(CardData cardToPlay)
-        {
-            if (cardToPlay == null)
-            {
-                Debug.LogWarning("Card to play is null.");
-                return false;
-            }
-
-            if (player == null)
-            {
-                Debug.LogWarning("Player is not assigned.");
-                return false;
-            }
-
-            if (cardToPlay.RequiresSelection && selectedEnemy == null)
-            {
-                Debug.LogWarning("Card requires a selected enemy, but none is selected.");
-                return false;
-            }
-
-            if (cardToPlay.RequiresSelection && !selectedEnemy.IsAlive)
-            {
-                Debug.LogWarning("Selected enemy is dead.");
-                return false;
-            }
-
-            if (energy < cardToPlay.CardCost)
-            {
-                Debug.LogWarning("Not enough energy to play the card.");
-                return false;
-            }
-
-            var validEnemies = new List<ICharacter>();
-            foreach (var enemy in enemies)
-            {
-                if (enemy != null)
-                {
-                    validEnemies.Add(enemy);
-                }
-            }
-
-            energy -= cardToPlay.CardCost;
-            CardExecutor.Execute(cardToPlay, player, selectedEnemy, validEnemies, GetCombatStream());
-
-            if (selectedEnemy != null && !selectedEnemy.IsAlive)
-            {
-                selectedEnemy = null;
-            }
-
-            return true;
-        }
-
-        public bool TrySelectEnemy(ProvisionalCharacter enemy)
-        {
-            if (enemy == null)
-            {
-                Debug.LogWarning("Enemy to select is null.");
-                return false;
-            }
-
-            if (!enemy.IsAlive)
-            {
-                Debug.LogWarning("Dead enemies cannot be selected.");
-                return false;
-            }
-
-            selectedEnemy = enemy;
-            return true;
-        }
-
-        [ContextMenu("Play Card")]
-        private void PlayCard()
-        {
-            if (TryPlayCard(card))
-            {
-                Debug.Log($"Played '{CardTextFormatter.GetName(card)}': {CardTextFormatter.GetDescription(card)} Energy left: {energy}");
-            }
-        }
 
         [ContextMenu("Log Card Text")]
         private void LogCardText()
@@ -385,7 +283,7 @@ namespace AnadaEterna.Combat
             character.TakeDamage(0);
             CheckStep("damage 0", 15, 1, 0);
 
-            character.TakeDamage(-3); // logs the expected warning
+            character.TakeDamage(-3);
             CheckStep("damage -3", 15, 1, 0);
 
             character.Heal(3);
@@ -400,7 +298,7 @@ namespace AnadaEterna.Combat
             character.TakeDamage(100);
             CheckStep("damage 100", 0, 4, 1);
 
-            character.TakeDamage(5); // logs the expected warning (dead character)
+            character.TakeDamage(5);
             CheckStep("damage on dead", 0, 4, 1);
 
             character.Heal(5);
@@ -646,6 +544,372 @@ namespace AnadaEterna.Combat
 
             ReportCheck(thrown == nameof(System.ArgumentNullException) && parameter == expectedParameter,
                 $"{step} threw {thrown} (parameter '{parameter}'), expected ArgumentNullException (parameter '{expectedParameter}')");
+        }
+
+        private static List<CombatCharacter> CreateTestEnemies()
+        {
+            var enemies = new List<CombatCharacter>();
+            for (int i = 0; i < testEnemyCount; i++)
+            {
+                enemies.Add(new CombatCharacter(testEnemyHealth));
+            }
+            return enemies;
+        }
+
+        private static RandomStream CreateTestCombatStream(int seedValue = 12345)
+        {
+            return new RunSeed(seedValue).CreateStream("combat");
+        }
+
+        // Like CheckThrowsArgumentNull, but expects exactly ArgumentException (not a derived type).
+        private static void CheckThrowsArgument(string step, Action action, string expectedParamName)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                bool matches = e.GetType() == typeof(ArgumentException)
+                    && ((ArgumentException)e).ParamName == expectedParamName;
+                ReportCheck(matches, $"{step}: got {e.GetType().Name} (param '{(e as ArgumentException)?.ParamName}'); "
+                    + $"expected ArgumentException (param '{expectedParamName}')");
+                return;
+            }
+            ReportCheck(false, $"{step}: nothing was thrown; expected ArgumentException (param '{expectedParamName}')");
+        }
+
+        // The expected values assume the assigned PlayerCharacterData gives 3 energy and 5 cards per turn.
+        [ContextMenu("Test Combat Controller")]
+        private void TestCombatController()
+        {
+            if (playerData == null)
+            {
+                Debug.LogWarning("PlayerData is not assigned.");
+                return;
+            }
+
+            if (card == null)
+            {
+                Debug.LogWarning("Card is not assigned.");
+                return;
+            }
+            CombatCharacter playerCharacter = new CombatCharacter(playerData.MaxHealth);
+
+            CheckCombatControllerTurnFlow(playerData, playerCharacter, card);
+            CheckCombatControllerBeforeStart(playerData, playerCharacter, card);
+            CheckCombatControllerArguments(playerData, playerCharacter, card);
+            CheckCombatControllerEnemies(playerData, playerCharacter, card);
+        }
+
+        private static CombatController CreateTestController(PlayerCharacterData data, CombatCharacter playerCharacter, Deck sourceDeck)
+        {
+            return new CombatController(
+                data,
+                playerCharacter,
+                CreateTestEnemies(),
+                new CombatDeck(sourceDeck, CreateShuffleStream()),
+                CreateTestCombatStream());
+        }
+
+        private static void CheckControllerState(string step, CombatController controller, CombatPhase expectedPhase, int expectedTurn, int expectedEnergy)
+        {
+            bool matches = controller.Phase == expectedPhase
+                && controller.TurnNumber == expectedTurn
+                && controller.CurrentEnergy == expectedEnergy;
+
+            ReportCheck(matches, $"{step}: got phase {controller.Phase}, turn {controller.TurnNumber}, energy {controller.CurrentEnergy}; "
+                + $"expected phase {expectedPhase}, turn {expectedTurn}, energy {expectedEnergy}");
+        }
+
+        private static void CheckCombatControllerTurnFlow(PlayerCharacterData data, CombatCharacter playerCharacter, CardData cardData)
+        {
+            var sourceDeck = BuildTestDeck(cardData, controllerTestDeckSize);
+            var controller = CreateTestController(data, playerCharacter, sourceDeck);
+            var combatDeck = controller.CombatDeck;
+
+            CheckControllerState("constructor", controller, CombatPhase.NotStarted, 0, 0);
+            CheckPileCounts("constructor", sourceDeck, combatDeck, 0, controllerTestDeckSize, 0);
+
+            controller.StartCombat();
+            CheckControllerState("StartCombat", controller, CombatPhase.PlayerTurn, 1, 3);
+            CheckPileCounts("StartCombat", sourceDeck, combatDeck, 5, 7, 0);
+
+            controller.StartCombat(); // logs the expected warning (combat already started)
+            CheckControllerState("StartCombat twice", controller, CombatPhase.PlayerTurn, 1, 3);
+            CheckPileCounts("StartCombat twice", sourceDeck, combatDeck, 5, 7, 0);
+
+            CheckValue("CanSpendEnergy(3)", controller.CanSpendEnergy(3), true);
+            CheckValue("CanSpendEnergy(4)", controller.CanSpendEnergy(4), false);
+            CheckValue("CanSpendEnergy(-1)", controller.CanSpendEnergy(-1), false);
+            CheckControllerState("CanSpendEnergy has no side effects", controller, CombatPhase.PlayerTurn, 1, 3);
+
+            CheckValue("spend 2 returns", controller.TrySpendEnergy(2), true);
+            CheckControllerState("spend 2", controller, CombatPhase.PlayerTurn, 1, 1);
+            CheckPileCounts("spend 2", sourceDeck, combatDeck, 5, 7, 0);
+
+            CheckValue("spend 2 again returns", controller.TrySpendEnergy(2), false);
+            CheckControllerState("spend 2 again", controller, CombatPhase.PlayerTurn, 1, 1);
+            CheckPileCounts("spend 2 again", sourceDeck, combatDeck, 5, 7, 0);
+
+            CheckValue("spend 0 returns", controller.TrySpendEnergy(0), true);
+            CheckControllerState("spend 0", controller, CombatPhase.PlayerTurn, 1, 1);
+
+            CheckValue("spend -1 returns", controller.TrySpendEnergy(-1), false); // logs the expected warning
+            CheckControllerState("spend -1", controller, CombatPhase.PlayerTurn, 1, 1);
+
+            controller.EndPlayerTurn();
+            CheckControllerState("EndPlayerTurn", controller, CombatPhase.PlayerTurn, 2, 3);
+            CheckPileCounts("EndPlayerTurn", sourceDeck, combatDeck, 5, 2, 5);
+
+            controller.EndPlayerTurn();
+            CheckControllerState("EndPlayerTurn with reshuffle", controller, CombatPhase.PlayerTurn, 3, 3);
+            CheckPileCounts("EndPlayerTurn with reshuffle", sourceDeck, combatDeck, 5, 7, 0);
+        }
+
+        private static void CheckCombatControllerBeforeStart(PlayerCharacterData data, CombatCharacter playerCharacter, CardData cardData)
+        {
+            var sourceDeck = BuildTestDeck(cardData, controllerTestDeckSize);
+            var controller = CreateTestController(data, playerCharacter, sourceDeck);
+
+            controller.EndPlayerTurn(); // logs the expected warning (combat not started)
+            CheckControllerState("EndPlayerTurn before StartCombat", controller, CombatPhase.NotStarted, 0, 0);
+            CheckPileCounts("EndPlayerTurn before StartCombat", sourceDeck, controller.CombatDeck, 0, controllerTestDeckSize, 0);
+
+            CheckValue("spend 1 before StartCombat returns", controller.TrySpendEnergy(1), false); // logs the expected warning
+            CheckControllerState("spend 1 before StartCombat", controller, CombatPhase.NotStarted, 0, 0);
+              CheckValue("CanSpendEnergy(0) before StartCombat", controller.CanSpendEnergy(0), false);
+        }
+
+        private static void CheckCombatControllerArguments(PlayerCharacterData data, CombatCharacter playerCharacter, CardData cardData)
+        {
+            var sourceDeck = BuildTestDeck(cardData, controllerTestDeckSize);
+            var combatDeck = new CombatDeck(sourceDeck, CreateShuffleStream());
+            var enemies = CreateTestEnemies();
+            var combatStream = CreateTestCombatStream();
+
+            CheckThrowsArgumentNull("constructor with null player data", () => { _ = new CombatController(null, playerCharacter, enemies, combatDeck, combatStream); }, "playerData");
+            CheckThrowsArgumentNull("constructor with null player character", () => { _ = new CombatController(data, null, enemies, combatDeck, combatStream); }, "playerCharacter");
+            CheckThrowsArgumentNull("constructor with null enemies", () => { _ = new CombatController(data, playerCharacter, null, combatDeck, combatStream); }, "enemies");
+            CheckThrowsArgumentNull("constructor with null deck", () => { _ = new CombatController(data, playerCharacter, enemies, null, combatStream); }, "deck");
+            CheckThrowsArgumentNull("constructor with null random stream", () => { _ = new CombatController(data, playerCharacter, enemies, combatDeck, null); }, "randomStream");
+
+            var enemiesWithNull = new List<CombatCharacter> { enemies[0], null };
+            CheckThrowsArgument("constructor with a null element in enemies", () => { _ = new CombatController(data, playerCharacter, enemiesWithNull, combatDeck, combatStream); }, "enemies");
+        }
+        private static void CheckCombatControllerEnemies(PlayerCharacterData data, CombatCharacter playerCharacter, CardData cardData)
+        {
+            var sourceDeck = BuildTestDeck(cardData, controllerTestDeckSize);
+            var sourceEnemies = CreateTestEnemies();
+            var controller = new CombatController(data, playerCharacter, sourceEnemies,
+                new CombatDeck(sourceDeck, CreateShuffleStream()), CreateTestCombatStream());
+
+            CheckValue("Enemies count", controller.Enemies.Count, testEnemyCount);
+            CheckValue("Enemies keeps the same characters", ReferenceEquals(controller.Enemies[0], sourceEnemies[0]), true);
+
+            // Changing the original list afterwards must not affect the controller
+            sourceEnemies.Add(new CombatCharacter(testEnemyHealth));
+            sourceEnemies[0] = null;
+            CheckValue("Enemies count after changing the original list", controller.Enemies.Count, testEnemyCount);
+            CheckValue("Enemies[0] after changing the original list is not null", controller.Enemies[0] != null, true);
+        }
+
+        [ContextMenu("Test Play Card")]
+        private void TestPlayCard()
+        {
+            if (playerData == null)
+            {
+                Debug.LogWarning("PlayerData is not assigned.");
+                return;
+            }
+            if (strikeCard == null || leechCard == null)
+            {
+                Debug.LogWarning("Strike card and Leech card must be assigned.");
+                return;
+            }
+
+            // Not covered because no current card exercises them: a card that does not require
+            // selection (the selected enemy must be ignored) and RandomEnemy effects.
+            CheckPlayCardNotPlayerTurn(playerData, strikeCard, leechCard);
+            CheckPlayCardNotInHand(playerData, strikeCard, leechCard);
+            CheckPlayCardNotEnoughEnergy(playerData, strikeCard, leechCard);
+            CheckPlayCardInvalidSelection(playerData, strikeCard, leechCard);
+            CheckPlayCardStrike(playerData, strikeCard, leechCard);
+            CheckPlayCardLeech(playerData, strikeCard, leechCard);
+        }
+
+        // A) Phase is validated first
+        private static void CheckPlayCardNotPlayerTurn(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, false, out _);
+            CheckPlayRejected("play before StartCombat", controller, new CardInstance(strike), controller.Enemies[0], PlayCardResult.NotPlayerTurn);
+        }
+
+        // B) Null card and card that is not in the hand
+        private static void CheckPlayCardNotInHand(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, true, out _);
+            CheckPlayRejected("play null card", controller, null, controller.Enemies[0], PlayCardResult.CardNotInHand); // logs the expected warning
+            CheckPlayRejected("play card not in hand", controller, new CardInstance(strike), controller.Enemies[0], PlayCardResult.CardNotInHand); // no warning
+        }
+
+        // C) Not enough energy (also checks that energy is validated before the selection)
+        private static void CheckPlayCardNotEnoughEnergy(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, true, out _);
+            CardInstance strikeInstance = FindInHand(controller, strike);
+            if (!CheckFound("Strike", strikeInstance)) return;
+
+            ReportCheck(strikeInstance.CardCost > 0, "precondition: Strike must cost more than 0 for this test");
+
+            controller.TrySpendEnergy(controller.CurrentEnergy);
+            CheckValue("energy after spending everything", controller.CurrentEnergy, 0);
+
+            CheckPlayRejected("play Strike without energy", controller, strikeInstance, controller.Enemies[0], PlayCardResult.NotEnoughEnergy);
+            CheckPlayRejected("play Strike without energy and without target", controller, strikeInstance, null, PlayCardResult.NotEnoughEnergy);
+        }
+
+        // D) Selection: missing, outside the combat, the player, dead
+        private static void CheckPlayCardInvalidSelection(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, true, out _);
+            CardInstance strikeInstance = FindInHand(controller, strike);
+            if (!CheckFound("Strike", strikeInstance)) return;
+
+            CombatCharacter deadEnemy = controller.Enemies[1];
+            deadEnemy.TakeDamage(deadEnemy.MaxHealth);
+            CheckValue("precondition: enemy is dead", deadEnemy.IsAlive, false);
+
+            CheckPlayRejected("Strike without target", controller, strikeInstance, null, PlayCardResult.SelectionRequired);
+            CheckPlayRejected("Strike on a character outside the combat", controller, strikeInstance, new CombatCharacter(testEnemyHealth), PlayCardResult.InvalidTarget);
+            CheckPlayRejected("Strike on the player", controller, strikeInstance, controller.PlayerCharacter, PlayCardResult.InvalidTarget);
+            CheckPlayRejected("Strike on a dead enemy", controller, strikeInstance, deadEnemy, PlayCardResult.InvalidTarget);
+        }
+
+        // E) Successful play of Strike
+        private static void CheckPlayCardStrike(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, true, out Deck sourceDeck);
+            CardInstance strikeInstance = FindInHand(controller, strike);
+            if (!CheckFound("Strike", strikeInstance)) return;
+
+            CombatCharacter target = controller.Enemies[0];
+            CombatCharacter otherEnemy = controller.Enemies[1];
+
+            int cost = strikeInstance.CardCost;
+            int damage = SumAmount(strikeInstance, EffectTarget.SelectedEnemy);
+            int energyBefore = controller.CurrentEnergy;
+            int targetHealthBefore = target.CurrentHealth;
+            int otherEnemyHealthBefore = otherEnemy.CurrentHealth;
+            int playerHealthBefore = controller.PlayerCharacter.CurrentHealth;
+
+            CheckValue("play Strike result", controller.TryPlayCard(strikeInstance, target), PlayCardResult.Played);
+            CheckValue("Strike: target health", target.CurrentHealth, Math.Max(0, targetHealthBefore - damage));
+            CheckValue("Strike: other enemy health", otherEnemy.CurrentHealth, otherEnemyHealthBefore);
+            CheckValue("Strike: player health", controller.PlayerCharacter.CurrentHealth, playerHealthBefore);
+            CheckValue("Strike: energy", controller.CurrentEnergy, energyBefore - cost);
+            CheckValue("Strike: card left the hand", controller.CombatDeck.IsInHand(strikeInstance), false);
+            CheckValue("Strike: card is in the discard pile", ContainsInstance(controller.CombatDeck.DiscardPile, strikeInstance), true);
+            CheckPileCounts("Strike", sourceDeck, controller.CombatDeck, 1, 0, 1);
+
+            CheckPlayRejected("play Strike a second time", controller, strikeInstance, target, PlayCardResult.CardNotInHand);
+        }
+        private static void CheckPlayCardLeech(PlayerCharacterData data, CardData strike, CardData leech)
+        {
+            var controller = CreatePlayCardController(data, strike, leech, true, out Deck sourceDeck);
+            CardInstance leechInstance = FindInHand(controller, leech);
+            if (!CheckFound("Leech", leechInstance)) return;
+
+            CombatCharacter target = controller.Enemies[0];
+            controller.PlayerCharacter.TakeDamage(10);
+
+            int cost = leechInstance.CardCost;
+            int damage = SumAmount(leechInstance, EffectTarget.SelectedEnemy);
+            int heal = SumAmount(leechInstance, EffectTarget.Self);
+            int energyBefore = controller.CurrentEnergy;
+            int targetHealthBefore = target.CurrentHealth;
+            int playerHealthBefore = controller.PlayerCharacter.CurrentHealth;
+
+            CheckValue("play Leech result", controller.TryPlayCard(leechInstance, target), PlayCardResult.Played);
+            CheckValue("Leech: target health", target.CurrentHealth, Math.Max(0, targetHealthBefore - damage));
+            CheckValue("Leech: player health", controller.PlayerCharacter.CurrentHealth,
+                Math.Min(controller.PlayerCharacter.MaxHealth, playerHealthBefore + heal));
+            CheckValue("Leech: energy", controller.CurrentEnergy, energyBefore - cost);
+            CheckPileCounts("Leech", sourceDeck, controller.CombatDeck, 1, 0, 1);
+        }
+
+        // Hand = both cards (deck of 2, draw 5). Each case creates its own controller so nothing leaks between cases.
+        private static CombatController CreatePlayCardController(PlayerCharacterData data, CardData strike, CardData leech, bool startCombat, out Deck sourceDeck)
+        {
+            sourceDeck = BuildTestDeck(strike, 1);
+            sourceDeck.AddCard(leech);
+
+            var controller = CreateTestController(data, new CombatCharacter(data.MaxHealth), sourceDeck);
+            if (startCombat)
+            {
+                controller.StartCombat();
+            }
+            return controller;
+        }
+
+        private static CardInstance FindInHand(CombatController controller, CardData data)
+        {
+            foreach (CardInstance instance in controller.CombatDeck.Hand)
+            {
+                if (instance.Data == data) return instance;
+            }
+            return null;
+        }
+
+        private static bool CheckFound(string what, CardInstance instance)
+        {
+            if (instance == null)
+            {
+                ReportCheck(false, $"{what} was not found in hand; the case is skipped");
+                return false;
+            }
+            return true;
+        }
+
+        private static bool ContainsInstance(IReadOnlyList<CardInstance> pile, CardInstance card)
+        {
+            for (int i = 0; i < pile.Count; i++)
+            {
+                if (ReferenceEquals(pile[i], card)) return true;
+            }
+            return false;
+        }
+
+        // Valid for Strike and Leech: SelectedEnemy entries are damage and Self entries are healing.
+        private static int SumAmount(CardInstance card, EffectTarget target)
+        {
+            int total = 0;
+            foreach (EffectEntry entry in card.EffectEntries)
+            {
+                if (entry.Target == target) total += entry.Amount;
+            }
+            return total;
+        }
+
+        private static string DescribeCombatState(CombatController controller)
+        {
+            var enemyHealths = new List<int>();
+            foreach (CombatCharacter enemy in controller.Enemies)
+            {
+                enemyHealths.Add(enemy.CurrentHealth);
+            }
+            var combatDeck = controller.CombatDeck;
+            return $"energy {controller.CurrentEnergy}, hand {combatDeck.Hand.Count}, draw {combatDeck.DrawPile.Count}, discard {combatDeck.DiscardPile.Count}, "
+                + $"player HP {controller.PlayerCharacter.CurrentHealth}, enemies HP [{string.Join(", ", enemyHealths)}]";
+        }
+
+        // A rejected play must return the expected result and change nothing.
+        private static void CheckPlayRejected(string step, CombatController controller, CardInstance card, CombatCharacter selectedEnemy, PlayCardResult expected)
+        {
+            string stateBefore = DescribeCombatState(controller);
+            PlayCardResult result = controller.TryPlayCard(card, selectedEnemy);
+            CheckValue($"{step}: result", result, expected);
+            CheckValue($"{step}: state unchanged", DescribeCombatState(controller), stateBefore);
         }
     }
 }

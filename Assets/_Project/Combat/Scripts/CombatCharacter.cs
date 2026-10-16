@@ -44,7 +44,6 @@ namespace AnadaEterna.Combat
                 return;
             }
             this.currentHealth = Math.Max(0, this.currentHealth - damage);
-            //Debug.Log($"took {damage} damage. Health: {this.CurrentHealth}/{this.maxHealth}");
             HealthChanged?.Invoke(this);
             if (!this.IsAlive)
             {
@@ -71,9 +70,14 @@ namespace AnadaEterna.Combat
             if(healed > 0)
             {
                 this.currentHealth += healed;
-                //Debug.Log($"healed {healed}. Health: {this.CurrentHealth}/{this.MaxHealth}");
                 HealthChanged?.Invoke(this);
             }
+        }
+
+        //Hook called by the CombatController at the start of this character's turn
+        public void OnTurnStart()
+        {
+            //lo llama CombatCOntroller al inicio del turno
         }
     }
 }
