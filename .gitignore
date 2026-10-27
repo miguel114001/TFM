@@ -115,3 +115,5 @@ InitTestScene*.unity*
 
 # Visual Studio Code
 .vscode/
+
+*.md
