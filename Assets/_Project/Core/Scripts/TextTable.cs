@@ -9,6 +9,15 @@ namespace AnadaEterna.Core
         private static Dictionary<string, string> table;
         private static TextAsset sourceAsset;
 
+        //With Reload Domain disabled in Enter Play Mode options, statics survive between Play sessions
+        //and the table would keep the JSON loaded before the last edit. Clearing it forces a reload.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetOnPlayMode()
+        {
+            table = null;
+            sourceAsset = null;
+        }
+
         public static string Get(string key)
         {
             EnsureLoaded();

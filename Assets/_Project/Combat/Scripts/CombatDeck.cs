@@ -19,11 +19,13 @@ namespace AnadaEterna.Combat
         //Cards the player can play now   
         private readonly List<CardInstance> hand;
         private readonly RandomStream shuffleStream;
+        private bool pilesModified;
         public IReadOnlyList<CardInstance> DrawPile => this.drawPile;
         public IReadOnlyList<CardInstance> DiscardPile => this.discardPile;
         public IReadOnlyList<CardInstance> Hand => this.hand;
 
-        //Builds the draw pile from the cards of the deck and shuffles it with the given stream.
+        public event Action PilesChanged;
+
         public CombatDeck(Deck deck, RandomStream shuffleStream)
         {
             if (deck == null)
@@ -48,6 +50,16 @@ namespace AnadaEterna.Combat
             this.shuffleStream.Shuffle(this.drawPile);
         }
 
+        private void NotifyPilesChanged()
+        {
+            if (!this.pilesModified)
+            {
+                return;
+            }
+            this.pilesModified = false;
+            PilesChanged?.Invoke();
+        }
+
         //Draws up to count cards. If the draw pile runs out, the discard pile is shuffled into it,
         //at most once per call. A card drawn with a full hand goes to the discard pile.
         public int DrawCards(int count)
@@ -70,6 +82,11 @@ namespace AnadaEterna.Combat
                 if (this.drawPile.Count == 0 && !reshuffled)
                 {
                     reshuffled = true;
+                    //With an empty discard pile nothing moves, so it does not count as a change.
+                    if (this.discardPile.Count > 0)
+                    {
+                        this.pilesModified = true;
+                    }
                     this.drawPile.AddRange(this.discardPile);
                     this.discardPile.Clear();
                     ShuffleDrawPile();
@@ -94,8 +111,10 @@ namespace AnadaEterna.Combat
                     this.discardPile.Add(card);
                 }
 
+                this.pilesModified = true;
                 drawn++;
             }
+            this.NotifyPilesChanged();
             return drawn;
         }
         
@@ -108,6 +127,8 @@ namespace AnadaEterna.Combat
                 return false;
             }
             this.discardPile.Add(card);
+            this.pilesModified = true;
+            this.NotifyPilesChanged();
             return true;
         }
 
@@ -116,8 +137,13 @@ namespace AnadaEterna.Combat
         {
             //Mueve toda la mano al descarte, en el orden de la mano, y devuelve cuántas cartas movió.
             int discardedCount = this.hand.Count;
-            this.discardPile.AddRange(this.hand);
-            this.hand.Clear();
+            if (discardedCount > 0)
+            {
+                this.discardPile.AddRange(this.hand);
+                this.hand.Clear();
+                this.pilesModified = true;
+            }
+            this.NotifyPilesChanged();
             return discardedCount;
         }
 

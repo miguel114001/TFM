@@ -5,5 +5,6 @@ namespace AnadaEterna.Combat
         NotStarted,
         PlayerTurn,
         EnemyTurn,
+        Ended
     }
 }

@@ -1,6 +1,5 @@
-using UnityEngine;
 
-namespace AnadaEterna
+namespace AnadaEterna.Combat
 {
     public enum PlayCardResult
     {
@@ -9,6 +8,7 @@ namespace AnadaEterna
         CardNotInHand,
         NotEnoughEnergy,
         SelectionRequired,
-        InvalidTarget
+        InvalidTarget,
+        CombatEnded
     }
 }

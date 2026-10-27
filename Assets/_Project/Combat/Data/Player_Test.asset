@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: Player_Test
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.PlayerCharacterData
   maxHealth: 20
+  turnEnergyAmount: 3
+  turnCardDrawAmount: 5
+  starterDeck: {fileID: 11400000, guid: 4b94969f25a223549b4de3d053f8f604, type: 2}
+  characterNameKey: character.test.name
+  characterSprite: {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
