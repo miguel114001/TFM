@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using AnadaEterna.Core;
 
@@ -16,7 +17,18 @@ namespace AnadaEterna.Cards
                 return string.Empty;
             }
 
-            return TextTable.Get(card.CardName);
+            return BuildName(card);
+        }
+
+        public static string GetName(CardInstance card)
+        {
+            if (card == null)
+            {
+                Debug.LogWarning("CardInstance is null.");
+                return string.Empty;
+            }
+
+            return BuildName(card.Data);
         }
 
         public static string GetDescription(CardData card)
@@ -27,9 +39,30 @@ namespace AnadaEterna.Cards
                 return string.Empty;
             }
 
+            return BuildDescription(card, card.EffectEntries);
+        }
+
+        public static string GetDescription(CardInstance card)
+        {
+            if (card == null)
+            {
+                Debug.LogWarning("CardInstance is null.");
+                return string.Empty;
+            }
+
+            return BuildDescription(card.Data, card.EffectEntries);
+        }
+
+        private static string BuildName(CardData card)
+        {
+            return TextTable.Get(card.CardName);
+        }
+
+        private static string BuildDescription(CardData card, IReadOnlyList<EffectEntry> entries)
+        {
             string descriptionTemplate = TextTable.Get(card.CardDescription);
 
-            foreach (var entry in card.EffectEntries)
+            foreach (var entry in entries)
             {
                 if (entry.Effect == null)
                 {
@@ -54,5 +87,5 @@ namespace AnadaEterna.Cards
 
             return descriptionTemplate;
         }
-    }   
+    }
 }

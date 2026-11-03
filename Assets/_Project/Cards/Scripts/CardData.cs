@@ -14,11 +14,11 @@ namespace AnadaEterna.Cards
         [SerializeField] private Sprite cardImage;
         [SerializeField] private List<EffectEntry> effectEntries = new List<EffectEntry>();
 
-        public string CardName => cardName;
-        public string CardDescription => cardDescription;
-        public int CardCost => cardCost;
-        public Sprite CardImage => cardImage;
-        public IReadOnlyList<EffectEntry> EffectEntries => effectEntries;
+        public string CardName => this.cardName;
+        public string CardDescription => this.cardDescription;
+        public int CardCost => this.cardCost;
+        public Sprite CardImage => this.cardImage;
+        public IReadOnlyList<EffectEntry> EffectEntries => this.effectEntries;
         
         public bool RequiresSelection
         {
@@ -38,25 +38,25 @@ namespace AnadaEterna.Cards
         // Only warns about misconfigured entries; it never modifies card data.
         private void OnValidate()
         {
-            if (string.IsNullOrWhiteSpace(cardName))
+            if (string.IsNullOrWhiteSpace(this.cardName))
             {
                 Debug.LogWarning($"Card '{name}' has an empty name key.", this);
             }
-            else if (!TextTable.Contains(cardName))
+            else if (!TextTable.Contains(this.cardName))
             {
-                Debug.LogWarning($"Card '{name}': key '{cardName}' was not found in the text table.", this);
+                Debug.LogWarning($"Card '{name}': key '{this.cardName}' was not found in the text table.", this);
             }
 
             if (string.IsNullOrWhiteSpace(cardDescription))
             {
                 Debug.LogWarning($"Card '{name}' has an empty description key.", this);
             }
-            else if (!TextTable.Contains(cardDescription))
+            else if (!TextTable.Contains(this.cardDescription))
             {
-                Debug.LogWarning($"Card '{name}': key '{cardDescription}' was not found in the text table.", this);
+                Debug.LogWarning($"Card '{name}': key '{this.cardDescription}' was not found in the text table.", this);
             }
 
-            if (effectEntries.Count == 0)
+            if (this.effectEntries.Count == 0)
             {
                 Debug.LogWarning($"Card '{name}' has no effect entries.", this);
                 return;
@@ -64,20 +64,20 @@ namespace AnadaEterna.Cards
 
             var seenPlaceholders = new HashSet<string>();
 
-            for (int i = 0; i < effectEntries.Count; i++)
+            for (int i = 0; i < this.effectEntries.Count; i++)
             {
-                if (effectEntries[i].Effect == null)
+                if (this.effectEntries[i].Effect == null)
                 {
                     Debug.LogWarning($"Card '{name}': entry {i} has no effect assigned.", this);
                     continue;
                 }
 
-                if (effectEntries[i].Target == EffectTarget.None)
+                if (this.effectEntries[i].Target == EffectTarget.None)
                 {
                     Debug.LogWarning($"Card '{name}': entry {i} has target None and will be skipped.", this);
                 }
 
-                string placeholder = effectEntries[i].Effect.PlaceholderName;
+                string placeholder = this.effectEntries[i].Effect.PlaceholderName;
                 if (!seenPlaceholders.Add(placeholder))
                 {
                     Debug.LogWarning($"Card '{name}': placeholder '{placeholder}' is used by more than one entry.", this);

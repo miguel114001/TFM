@@ -12,4 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde5643b550a8f940ae48b4b5c41ce19, type: 3}
   m_Name: Deck_Starter
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Cards.DeckData
-  cards: []
+  deckCards:
+  - {fileID: 11400000, guid: b25ce0f6ee4e7ec44bdd4f7aacba031f, type: 2}
+  - {fileID: 11400000, guid: b25ce0f6ee4e7ec44bdd4f7aacba031f, type: 2}
+  - {fileID: 11400000, guid: b25ce0f6ee4e7ec44bdd4f7aacba031f, type: 2}
+  - {fileID: 11400000, guid: 1bce06c7b94e7b64cafede6e96aba4f4, type: 2}
+  - {fileID: 11400000, guid: 1bce06c7b94e7b64cafede6e96aba4f4, type: 2}

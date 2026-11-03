@@ -15,11 +15,11 @@ MonoBehaviour:
   cardName: card.leech.name
   cardDescription: card.leech.description
   cardCost: 1
-  cardImage: {fileID: 0}
+  cardImage: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
   effectEntries:
   - effect: {fileID: 11400000, guid: 2679cb41272a9824daab320429bdd17d, type: 2}
-    amount: 6
+    amount: 5
     target: 2
   - effect: {fileID: 11400000, guid: 1ae0dc41b69bc5944a395857b33ec402, type: 2}
-    amount: 6
+    amount: 5
     target: 1

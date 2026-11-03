@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using AnadaEterna.Cards;
+using AnadaEterna.Combat;
+using AnadaEterna.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AnadaEterna.UI
+{
+    public class RewardView : MonoBehaviour
+    {
+        private const string GoldLabelKey = "ui.reward.gold.label";
+        private const string AddCardLabelKey = "ui.reward.addcard.label";
+        private const string ChooseCardTextKey = "ui.reward.choosecard.text";
+        private const string BackLabelKey = "ui.reward.back.label";
+        [SerializeField] private GameObject goldRow;
+        [SerializeField] private Button goldButton;
+        [SerializeField] private TMP_Text goldLabel;
+        [SerializeField] private GameObject cardRow;
+        [SerializeField] private Button cardButton;
+        [SerializeField] private TMP_Text cardLabel;
+        [SerializeField] private GameObject rowsPanel;
+        [SerializeField] private GameObject choicePanel;
+        [SerializeField] private TMP_Text choiceTitleText;
+        [SerializeField] private Transform choiceContainer;
+        [SerializeField] private CardView cardViewPrefab;
+        [SerializeField] private Button backButton;
+        [SerializeField] private TMP_Text backLabel;
+        private CombatReward reward;
+        private bool goldClaimed;
+        private bool cardClaimed;
+        private readonly List<CardView> choiceViews = new List<CardView>();
+
+        public event Action<int> GoldClaimed;
+        public event Action<CardData> CardClaimed;
+        public event Action StateChanged;
+
+        public bool HasUnclaimedRewards
+        {
+            get
+            {
+                if (this.reward == null)
+                {
+                    return false;
+                }
+                bool goldPending = this.reward.Gold > 0 && !this.goldClaimed;
+                bool cardPending = this.reward.CardChoices.Count > 0 && !this.cardClaimed;
+                return goldPending || cardPending;
+            }
+        }
+
+        public void Show(CombatReward reward)
+        {
+            this.Hide();
+            this.reward = reward;
+            this.goldClaimed = false;
+            this.cardClaimed = false;
+
+            bool hasGold = reward != null && reward.Gold > 0;
+            bool hasCards = reward != null && reward.CardChoices.Count > 0;
+
+            if (hasGold)
+            {
+                this.goldLabel.text = $"{TextTable.Get(GoldLabelKey)}: {reward.Gold}";
+            }
+            this.cardLabel.text = TextTable.Get(AddCardLabelKey);
+            this.choiceTitleText.text = TextTable.Get(ChooseCardTextKey);
+            this.backLabel.text = TextTable.Get(BackLabelKey);
+
+            this.goldRow.SetActive(hasGold);
+            this.cardRow.SetActive(hasCards);
+
+            this.goldButton.onClick.AddListener(this.OnGoldClicked);
+            this.cardButton.onClick.AddListener(this.OnCardRowClicked);
+            this.backButton.onClick.AddListener(this.OnBackClicked);
+
+            this.rowsPanel.SetActive(true);
+            this.choicePanel.SetActive(false);
+        }
+
+        public void Hide()
+        {
+            if (this.goldButton != null)
+            {
+                this.goldButton.onClick.RemoveListener(this.OnGoldClicked);
+            }
+            if (this.cardButton != null)
+            {
+                this.cardButton.onClick.RemoveListener(this.OnCardRowClicked);
+            }
+            if (this.backButton != null)
+            {
+                this.backButton.onClick.RemoveListener(this.OnBackClicked);
+            }
+            this.DestroyChoiceViews();
+            if (this.rowsPanel != null)
+            {
+                this.rowsPanel.SetActive(false);
+            }
+            if (this.choicePanel != null)
+            {
+                this.choicePanel.SetActive(false);
+            }
+            this.reward = null;
+        }
+
+        private void OnGoldClicked()
+        {
+            if (this.reward == null || this.goldClaimed)
+            {
+                return;
+            }
+            this.goldClaimed = true;
+            this.goldRow.SetActive(false);
+            GoldClaimed?.Invoke(this.reward.Gold);
+            StateChanged?.Invoke();
+        }
+
+        //Swaps the rows for the offered cards. Nothing is claimed yet.
+        private void OnCardRowClicked()
+        {
+            if (this.reward == null || this.cardClaimed)
+            {
+                return;
+            }
+            if (this.cardViewPrefab == null || this.choiceContainer == null)
+            {
+                Debug.LogWarning("RewardView: cardViewPrefab or choiceContainer is not assigned.", this);
+                return;
+            }
+            this.DestroyChoiceViews();
+            foreach (CardData data in this.reward.CardChoices)
+            {
+                CardView view = Instantiate(this.cardViewPrefab, this.choiceContainer);
+                //The instance is only used to show the card. The run's deck gets its own when the card is added.
+                view.Bind(new CardInstance(data));
+                view.Clicked += this.OnOfferClicked;
+                this.choiceViews.Add(view);
+            }
+            this.rowsPanel.SetActive(false);
+            this.choicePanel.SetActive(true);
+        }
+
+        private void OnOfferClicked(CardInstance instance)
+        {
+            if (this.cardClaimed)
+            {
+                return;
+            }
+            this.cardClaimed = true;
+            this.CloseChoice();
+            this.cardRow.SetActive(false);
+            CardClaimed?.Invoke(instance.Data);
+            StateChanged?.Invoke();
+        }
+
+        private void OnBackClicked()
+        {
+            this.CloseChoice();
+        }
+
+        //Closes the choice panel and goes back to the rows
+        private void CloseChoice()
+        {
+            this.DestroyChoiceViews();
+            this.choicePanel.SetActive(false);
+            this.rowsPanel.SetActive(true);
+        }
+
+        private void DestroyChoiceViews()
+        {
+            foreach (CardView view in this.choiceViews)
+            {
+                if (view == null)
+                {
+                    continue;
+                }
+                view.Clicked -= this.OnOfferClicked;
+                Destroy(view.gameObject);
+            }
+            this.choiceViews.Clear();
+        }
+
+        private void OnDisable()
+        {
+            this.Hide();
+        }
+    }
+}
