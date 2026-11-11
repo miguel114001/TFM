@@ -12,7 +12,7 @@ namespace AnadaEterna.UI
         [SerializeField] private TMP_Text intentText;
         private static readonly IntentCategory[] displayOrder =
         {
-            IntentCategory.Attack, IntentCategory.Hex, IntentCategory.Defend, IntentCategory.Buff
+            IntentCategory.Attack, IntentCategory.Hex, IntentCategory.Defend, IntentCategory.Heal, IntentCategory.Buff
         };
 
         //Works with a single flag, not a combination: a combined value (or None) reaches the default.
@@ -29,6 +29,8 @@ namespace AnadaEterna.UI
                     return "intent.defend.name";
                 case IntentCategory.Buff:
                     return "intent.buff.name";
+                case IntentCategory.Heal:
+                    return "intent.heal.name";
                 default:
                     return string.Empty;
             }

@@ -34,10 +34,11 @@ namespace AnadaEterna.UI
         private bool acting;
 
         public event Action<CombatEnemy> Clicked;
+        public event Action<CombatEnemy, bool> HoverChanged;
 
         public CombatEnemy Enemy => this.enemy;
 
-        public void Bind(CombatEnemy cEnemy)
+        public void Bind(CombatEnemy cEnemy, TooltipView tooltip)
         {
             if(cEnemy == null)
             {
@@ -52,13 +53,18 @@ namespace AnadaEterna.UI
             this.portraitImage.enabled = (sprite != null);
 
             this.enemy.Character.HealthChanged += this.OnHealthChanged;
+            this.enemy.Character.ShieldChanged += this.OnShieldChanged;
             this.enemy.Character.Died += this.OnDied;
             this.enemy.PreparedActionChanged += this.OnPreparedActionChanged;
+            this.enemy.Character.StatusChanged += this.OnStatusChanged;
 
             this.RefreshHealth();
+            this.RefreshShield();
+            this.RefreshStatus();
             this.RefreshAlive();
             this.RefreshIntent();
             this.RefreshHighlight();
+            this.healthBar.BindStatusTooltip(tooltip, this.enemy.Character);
         }
 
         public void Unbind()
@@ -68,8 +74,11 @@ namespace AnadaEterna.UI
                 return;
             }
             this.enemy.Character.HealthChanged -= this.OnHealthChanged;
+            this.enemy.Character.ShieldChanged -= this.OnShieldChanged;
             this.enemy.Character.Died -= this.OnDied;
             this.enemy.PreparedActionChanged -= this.OnPreparedActionChanged;
+            this.enemy.Character.StatusChanged -= this.OnStatusChanged;
+            this.healthBar.UnbindStatusTooltip();
             this.enemy = null;
             //The flags are reset here
             this.hovered = false;
@@ -94,11 +103,19 @@ namespace AnadaEterna.UI
         {
             this.hovered = true;
             this.RefreshHighlight();
+            if(this.enemy != null)
+            {
+                this.HoverChanged?.Invoke(this.enemy, true);
+            }
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             this.hovered = false;
+            if(this.enemy != null)
+            {
+                this.HoverChanged?.Invoke(this.enemy, false);
+            }
             this.RefreshHighlight();
         }
 
@@ -120,12 +137,18 @@ namespace AnadaEterna.UI
         {
             this.RefreshAlive();
             this.RefreshIntent();
+            this.RefreshStatus();
             this.RefreshHighlight();
         }
 
         private void OnPreparedActionChanged(CombatEnemy sender)
         {
             this.RefreshIntent();
+        }
+
+        private void OnStatusChanged(CombatCharacter sender)
+        {
+            this.RefreshStatus();
         }
 
         private void RefreshHealth()
@@ -192,9 +215,23 @@ namespace AnadaEterna.UI
             }
         }
 
+        private void RefreshStatus()
+        {
+            this.healthBar.ShowStatus(StatusTextFormatter.FormatStatusText(this.enemy.Character));
+        }
+
         private void OnDisable()
         {
             this.Unbind();
+        }
+
+        private void OnShieldChanged(CombatCharacter sender)
+        {
+            this.RefreshShield();
+        }
+        private void RefreshShield()
+        {
+            this.healthBar.ShowShield(this.enemy.Character.Shield);
         }
 
     }

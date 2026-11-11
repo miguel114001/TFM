@@ -10,7 +10,22 @@ namespace AnadaEterna.Cards
 
         protected override void ApplyEffectToTarget(EffectContext context, ICharacter target)
         {
-            target.TakeDamage(context.Amount);
+            int damageAmount = this.GetEffectiveAmount(context.Amount, context.Source, target);
+            target.TakeDamage(damageAmount);
         }
+        public override int GetEffectiveAmount(int amount, ICharacter source, ICharacter target)
+        {
+            int finalValue = amount;
+            if(source != null)
+            {
+                finalValue = source.ModifyOutgoingDamage(finalValue);
+            }
+            if(target != null)
+            {
+                finalValue = target.ModifyIncomingDamage(finalValue);
+            }
+            return finalValue;
+        }
+
     }
 }

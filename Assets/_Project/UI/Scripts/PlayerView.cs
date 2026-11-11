@@ -11,6 +11,7 @@ namespace AnadaEterna.UI
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private Image portraitImage;
         [SerializeField] private HealthBarView healthBar;
+        [SerializeField] private TooltipView tooltipView;
         private CombatCharacter character;
 
         public override void Bind(CombatController controller)
@@ -24,7 +25,12 @@ namespace AnadaEterna.UI
             this.portraitImage.enabled = (sprite != null);
 
             this.character.HealthChanged += this.OnHealthChanged;
+            this.character.ShieldChanged += this.OnShieldChanged;
+            this.character.StatusChanged += this.OnStatusChanged;
             this.RefreshHealth();
+            this.RefreshShield();
+            this.RefreshStatus();
+            this.healthBar.BindStatusTooltip(this.tooltipView, this.character);
         }
 
         public override void Unbind()
@@ -34,6 +40,9 @@ namespace AnadaEterna.UI
                 return;
             }
             this.character.HealthChanged -= this.OnHealthChanged;
+            this.character.ShieldChanged -= this.OnShieldChanged;
+            this.character.StatusChanged -= this.OnStatusChanged;
+            this.healthBar.UnbindStatusTooltip();
             this.character = null;
         }
 
@@ -42,9 +51,29 @@ namespace AnadaEterna.UI
             this.RefreshHealth();
         }
 
+        private void OnStatusChanged(CombatCharacter sender)
+        {
+            this.RefreshStatus();
+        }
+
         private void RefreshHealth()
         {
             this.healthBar.Show(this.character.CurrentHealth, this.character.MaxHealth);
+        }
+
+        private void RefreshStatus()
+        {
+            this.healthBar.ShowStatus(StatusTextFormatter.FormatStatusText(this.character));
+        }
+
+        private void OnShieldChanged(CombatCharacter sender)
+        {
+            this.RefreshShield();
+        }
+
+        private void RefreshShield()
+        {
+            this.healthBar.ShowShield(this.character.Shield);
         }
     }
 }

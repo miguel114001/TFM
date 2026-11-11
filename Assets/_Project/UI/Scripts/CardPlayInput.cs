@@ -56,6 +56,7 @@ namespace AnadaEterna.UI
             this.controller = controller;
             this.handView.CardClicked += this.OnCardClicked;
             this.enemyListView.EnemyClicked += this.OnEnemyClicked;
+            this.enemyListView.HoveredEnemyChanged += this.OnHoveredEnemyChanged;
             this.controller.CombatDeck.PilesChanged += this.OnPilesChanged;
             this.controller.CombatEnded += this.OnCombatEnded;
         }
@@ -69,6 +70,7 @@ namespace AnadaEterna.UI
             if (this.enemyListView != null)
             {
                 this.enemyListView.EnemyClicked -= this.OnEnemyClicked;
+                this.enemyListView.HoveredEnemyChanged -= this.OnHoveredEnemyChanged;
                 this.enemyListView.SetTargeting(false);
             }
             if (this.controller != null)
@@ -140,6 +142,7 @@ namespace AnadaEterna.UI
                     this.selectedCard = card;
                     this.handView.SetSelectedCard(card);
                     this.enemyListView.SetTargeting(true);
+                    this.UpdatePreview();
                     this.messageView.Show(TextTable.Get(SelectTargetKey), 0f);
                     break;
                 case PlayCardResult.Played:
@@ -172,6 +175,24 @@ namespace AnadaEterna.UI
             this.handView.SetSelectedCard(null);
             this.messageView.Clear();
             this.enemyListView.SetTargeting(false);
+            this.UpdatePreview();
+        }
+
+        private void UpdatePreview()
+        {
+            CombatEnemy hovered = this.enemyListView.HoveredEnemy;
+            if(this.selectedCard != null && hovered != null && hovered.Character.IsAlive)
+            {
+                this.handView.SetPreviewTarget(this.selectedCard, hovered.Character);
+            }
+            else
+            {
+                this.handView.SetPreviewTarget(null, null);
+            }
+        }
+        private void OnHoveredEnemyChanged(CombatEnemy enemy)
+        {
+            this.UpdatePreview();
         }
     }
 }

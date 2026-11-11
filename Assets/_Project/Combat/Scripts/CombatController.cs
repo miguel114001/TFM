@@ -192,11 +192,15 @@ namespace AnadaEterna.Combat
                 CombatEnemy enemy = this.enemies[index];
                 EnemyActionData action = enemy.PreparedAction;
                 this.enemyTurnIndex = index + 1;
-                EffectExecutor.Execute(action, enemy.Character, this.playerCharacter, this.playerInstances, this.randomStream);
+                EffectExecutor.Execute(action, enemy.Character, this.playerCharacter, this.playerInstances, this.enemyCharacters, this.randomStream);
                 enemy.ClearPreparedAction();
                 EnemyActionExecuted?.Invoke(enemy, action);
                 this.CheckCombatEnd();
                 return;
+            }
+            foreach(CombatEnemy enemy in this.enemies)
+            {
+                enemy.Character.OnTurnEnd();
             }
             if (this.CheckCombatEnd())
             {
@@ -374,6 +378,7 @@ namespace AnadaEterna.Combat
                 return false;
             }
             this.playerDeck.DiscardHand();
+            this.playerCharacter.OnTurnEnd();
             this.phase = CombatPhase.EnemyTurn;
             this.enemyTurnIndex = 0;
 

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dce437269e829764c8b3e64fcbcd9fbf, type: 3}
+  m_Name: Archetype_Compassive
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.EnemyAI.EnemyArchetypeData
+  profiles:
+  - category: 1
+    weight: 1
+    considerations: []
+  - category: 4
+    weight: 1.2
+    considerations:
+    - {fileID: 11400000, guid: 45f149d9ebc53c040a9b0643bddec4e1, type: 2}
+    - {fileID: 11400000, guid: 89101b1bd8dfa1f48ab9607f430e0690, type: 2}
+  - category: 16
+    weight: 2
+    considerations:
+    - {fileID: 11400000, guid: 30a4e97622bba8d4c99d89c92dcc5028, type: 2}

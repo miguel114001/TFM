@@ -1,5 +1,6 @@
 using System;
 using AnadaEterna.Cards;
+using AnadaEterna.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,6 +23,9 @@ namespace AnadaEterna.UI
         private CardInstance card;
         private bool hovered;
         private bool hoverEnabled = true;
+        private ICharacter descriptionSource; //who plays the card
+        private ICharacter previewTarget; //card's target
+
 
         public event Action<CardInstance> Clicked;
         public CardInstance Card => this.card;
@@ -35,7 +39,7 @@ namespace AnadaEterna.UI
             this.card = card;
 
             this.nameText.text = CardTextFormatter.GetName(card.Data);
-            this.descriptionText.text = CardTextFormatter.GetDescription(card.Data);
+            this.RefreshDescription();
             this.costText.text = card.CardCost.ToString();
 
             Sprite sprite = card.Data.CardImage;
@@ -94,6 +98,29 @@ namespace AnadaEterna.UI
             {
                 this.SetHovered(false);
             }
+        }
+
+        public void RefreshDescription()
+        {
+            if (this.card == null)
+            {
+                return;
+            }
+            this.descriptionText.text = CardTextFormatter.GetDescription(this.card, this.descriptionSource, this.previewTarget);
+        }
+        public void SetDescriptionSource(ICharacter source)
+        {
+            this.descriptionSource = source;
+            this.RefreshDescription();
+        }
+        public void SetPreviewTarget(ICharacter target)
+        {
+            if(ReferenceEquals(this.previewTarget, target))
+            {
+                return;
+            }
+            this.previewTarget = target;
+            this.RefreshDescription();
         }
     }
 }

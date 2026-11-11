@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AnadaEterna.Cards;
 using AnadaEterna.Combat;
+using AnadaEterna.Core;
 using UnityEngine;
 
 namespace AnadaEterna.UI
@@ -16,6 +17,7 @@ namespace AnadaEterna.UI
 
         private readonly Dictionary<CardInstance, CardView> cardViews = new Dictionary<CardInstance, CardView>();
         private CardInstance selectedCard;
+        private CombatCharacter playerCharacter;
 
         public event Action<CardInstance> CardClicked;
 
@@ -28,8 +30,10 @@ namespace AnadaEterna.UI
                 return;
             }
             this.controller = controller;
+            this.playerCharacter = controller.PlayerCharacter;
             this.controller.PhaseChanged += this.OnPhaseChanged;
             this.hoverEnabled = this.controller.Phase != CombatPhase.Ended;
+            this.playerCharacter.StatusChanged += this.OnPlayerStatusChanged;
             this.deck = controller.CombatDeck;
             this.deck.PilesChanged += this.Refresh;
             this.Refresh();
@@ -41,6 +45,11 @@ namespace AnadaEterna.UI
             {
                 this.controller.PhaseChanged -= this.OnPhaseChanged;
                 this.controller = null;
+            }
+            if(this.playerCharacter != null)
+            {
+                this.playerCharacter.StatusChanged -= this.OnPlayerStatusChanged;
+                this.playerCharacter = null;
             }
             if (this.deck != null)
             {
@@ -104,6 +113,7 @@ namespace AnadaEterna.UI
                 {
                     view = Instantiate(this.cardViewPrefab, this.container);
                     view.Bind(card);
+                    view.SetDescriptionSource(this.playerCharacter);
                     view.SetHoverEnabled(this.hoverEnabled);
                     view.Clicked += this.OnCardViewClicked;
                     this.cardViews.Add(card, view);
@@ -134,5 +144,35 @@ namespace AnadaEterna.UI
                 view.SetHoverEnabled(false);
             }
         }
+        private void OnPlayerStatusChanged(CombatCharacter sender)
+        {
+            foreach (CardView view in this.cardViews.Values)
+            {
+                if (view == null)
+                {
+                    continue;
+                }
+                view.RefreshDescription();
+            }
+        }
+        public void SetPreviewTarget(CardInstance card, ICharacter target)
+        {
+            foreach (CardView view in this.cardViews.Values)
+            {
+                if (view == null)
+                {
+                    continue;
+                }
+                if(view.Card == card)
+                {
+                    view.SetPreviewTarget(target);
+                }
+                else
+                {
+                    view.SetPreviewTarget(null);
+                }
+            }
+        }
+
     }
 }

@@ -12,6 +12,7 @@ namespace AnadaEterna.Combat
         private const string combatStreamContext = "combat";
         //Public because StandardCombatRewardSource draws the reward cards from this context
         public const string RewardContext = "reward";
+        public const string AiContext = "ai";
 
         //Builds a combat that has not started. It does not call StartCombat: whoever uses it must subscribe to the events first,
         //because with no enemies the victory is raised inside StartCombat.

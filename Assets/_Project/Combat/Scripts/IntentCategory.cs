@@ -12,5 +12,6 @@ namespace AnadaEterna.Combat
         Hex = 2, //The enemy intends to curse or weaken the player
         Defend = 4, //The enemy intends to protect itself
         Buff = 8, //The enemy intends to buff itself
+        Heal = 16, //The enemy intends to heal
     }
 }

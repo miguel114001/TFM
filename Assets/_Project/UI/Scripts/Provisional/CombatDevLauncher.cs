@@ -3,6 +3,7 @@ using AnadaEterna.Cards;
 using AnadaEterna.Combat;
 using UnityEngine;
 using AnadaEterna.Core;
+using AnadaEterna.EnemyAI;
 
 namespace AnadaEterna.UI
 {
@@ -14,6 +15,8 @@ namespace AnadaEterna.UI
         [SerializeField] private List<EnemyData> enemyDataList = new List<EnemyData>();
         [SerializeField] private int runSeedValue;
         [SerializeField, Min(0)] private int combatIndex;
+        [SerializeField] private bool useUtilityAI = true;
+        [SerializeField] private bool logAIDecisions = false;
 
         void Start()
         {
@@ -47,7 +50,18 @@ namespace AnadaEterna.UI
             }
 
             RunSeed seed = ResolveSeed();
-            CombatController controller = CombatSetup.Create(this.playerData, this.enemyDataList, seed, this.combatIndex, new CycleEnemyActionSource());
+            CombatController controller = null;
+            if (this.useUtilityAI)
+            {
+               var utilitySource = new UtilityEnemyActionSource(seed, this.combatIndex, new CycleEnemyActionSource());
+                utilitySource.LogDecisions = this.logAIDecisions;
+                controller = CombatSetup.Create(this.playerData, this.enemyDataList, seed, this.combatIndex, utilitySource);
+            }
+            else
+            {
+                controller = CombatSetup.Create(this.playerData, this.enemyDataList, seed, this.combatIndex, new CycleEnemyActionSource());
+            }
+            
             this.resultView.SetRewardSource(new StandardCombatRewardSource(seed, this.combatIndex));
             this.resultView.GoldClaimed += this.OnGoldClaimed;
             this.resultView.CardClaimed += this.OnCardClaimed;

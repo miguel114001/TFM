@@ -1083,13 +1083,14 @@ namespace AnadaEterna.Combat
         {
             var player = new CombatCharacter(data.MaxHealth);
             var enemy = new CombatCharacter(enemyData.MaxHealth);
+            var enemyCharacters = new List<CombatCharacter> { enemy };
             var opponents = new List<ICharacter> { player };
 
             int damage = SumAmount(slash, EffectTarget.SelectedEnemy);
             int playerHealthBefore = player.CurrentHealth;
             int enemyHealthBefore = enemy.CurrentHealth;
 
-            EffectExecutor.Execute(slash, enemy, player, opponents, CreateTestCombatStream());
+            EffectExecutor.Execute(slash, enemy, player, opponents, enemyCharacters, CreateTestCombatStream());
 
             CheckValue("Slash: player health", player.CurrentHealth, Math.Max(0, playerHealthBefore - damage));
             CheckValue("Slash: enemy health", enemy.CurrentHealth, enemyHealthBefore);
@@ -1100,6 +1101,7 @@ namespace AnadaEterna.Combat
         {
             var player = new CombatCharacter(data.MaxHealth);
             var enemy = new CombatCharacter(enemyData.MaxHealth);
+            var enemyCharacters = new List<CombatCharacter> { enemy };
             var opponents = new List<ICharacter> { player };
             enemy.TakeDamage(10);
 
@@ -1108,7 +1110,7 @@ namespace AnadaEterna.Combat
             int playerHealthBefore = player.CurrentHealth;
             int enemyHealthBefore = enemy.CurrentHealth;
 
-            EffectExecutor.Execute(drain, enemy, player, opponents, CreateTestCombatStream());
+            EffectExecutor.Execute(drain, enemy, player, opponents, enemyCharacters, CreateTestCombatStream());
 
             CheckValue("Drain: player health", player.CurrentHealth, Math.Max(0, playerHealthBefore - damage));
             CheckValue("Drain: enemy health", enemy.CurrentHealth, Math.Min(enemy.MaxHealth, enemyHealthBefore + heal));
@@ -1119,12 +1121,13 @@ namespace AnadaEterna.Combat
         {
             var player = new CombatCharacter(data.MaxHealth);
             var enemy = new CombatCharacter(enemyData.MaxHealth);
+            var enemyCharacters = new List<CombatCharacter> { enemy };
             var opponents = new List<ICharacter> { player };
 
             int playerHealthBefore = player.CurrentHealth;
             int enemyHealthBefore = enemy.CurrentHealth;
 
-            EffectExecutor.Execute((EnemyActionData)null, enemy, player, opponents, CreateTestCombatStream());
+            EffectExecutor.Execute((EnemyActionData)null, enemy, player, opponents, enemyCharacters, CreateTestCombatStream());
 
             CheckValue("null action: player health", player.CurrentHealth, playerHealthBefore);
             CheckValue("null action: enemy health", enemy.CurrentHealth, enemyHealthBefore);
