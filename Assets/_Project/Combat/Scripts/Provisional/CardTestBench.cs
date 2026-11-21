@@ -320,6 +320,32 @@ namespace AnadaEterna.Combat
 
             CheckInvalidMaxHealth(0);
             CheckInvalidMaxHealth(-1);
+            CheckCurrentHealthConstructor();
+        }
+
+        private static void CheckCurrentHealthConstructor()
+        {
+            var lowest = new CombatCharacter(10, 1);
+            CheckValue("new CombatCharacter(10, 1): CurrentHealth", lowest.CurrentHealth, 1);
+            CheckValue("new CombatCharacter(10, 1): MaxHealth", lowest.MaxHealth, 10);
+            CheckValue("new CombatCharacter(10, 1): IsAlive", lowest.IsAlive, true);
+
+            var full = new CombatCharacter(10, 10);
+            CheckValue("new CombatCharacter(10, 10): CurrentHealth", full.CurrentHealth, 10);
+            CheckValue("new CombatCharacter(10, 10): MaxHealth", full.MaxHealth, 10);
+            CheckValue("new CombatCharacter(10, 10): IsAlive", full.IsAlive, true);
+
+            CheckThrowsArgumentOutOfRange("new CombatCharacter(10, 0)", () => { _ = new CombatCharacter(10, 0); }, "currentHealth");
+            CheckThrowsArgumentOutOfRange("new CombatCharacter(10, -1)", () => { _ = new CombatCharacter(10, -1); }, "currentHealth");
+            CheckThrowsArgumentOutOfRange("new CombatCharacter(10, 11)", () => { _ = new CombatCharacter(10, 11); }, "currentHealth");
+
+            // Both values are invalid: the error must be about maxHealth
+            CheckThrowsArgumentOutOfRange("new CombatCharacter(0, 0)", () => { _ = new CombatCharacter(0, 0); }, "maxHealth");
+            CheckThrowsArgumentOutOfRange("new CombatCharacter(-1, 1)", () => { _ = new CombatCharacter(-1, 1); }, "maxHealth");
+
+            var wounded = new CombatCharacter(10, 4);
+            wounded.Heal(100);
+            CheckValue("new CombatCharacter(10, 4) then Heal(100): CurrentHealth", wounded.CurrentHealth, 10);
         }
 
         private static void CheckInvalidMaxHealth(int maxHealth)
@@ -2087,23 +2113,37 @@ namespace AnadaEterna.Combat
             CheckValue("setup with an empty enemy list: Enemies.Count", emptyController.Enemies.Count, 0);
         }
 
-        // Checks that player data without a starter deck gives an empty draw pile and one DeckData warning.
+        // Checks that a combat request for player data without a starter deck throws InvalidOperationException
+        // instead of building a combat with an empty deck.
         private static void CheckSetupWithoutStarterDeck(EnemyData enemyData)
         {
             var dataWithoutDeck = ScriptableObject.CreateInstance<PlayerCharacterData>();
             try
             {
                 var enemies = new List<EnemyData> { enemyData };
-                CombatController controller = null;
-                int warnings = CountWarnings("DeckData is null", () => { controller = CreateSetupController(dataWithoutDeck, enemies, setupSeedValue, 0); });
-
-                CheckValue("no starter deck: DeckData warnings", warnings, 1);
-                CheckValue("no starter deck: DrawPile.Count", controller.CombatDeck.DrawPile.Count, 0);
+                CheckThrowsInvalidOperation("no starter deck: CombatRequest.ForNewCharacter",
+                    () => { _ = CombatRequest.ForNewCharacter(dataWithoutDeck, enemies, new RunSeed(setupSeedValue), 0); });
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(dataWithoutDeck);
             }
+        }
+
+        // Like CheckThrowsArgument, but expects exactly InvalidOperationException.
+        private static void CheckThrowsInvalidOperation(string step, Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                ReportCheck(e.GetType() == typeof(InvalidOperationException),
+                    $"{step}: got {e.GetType().Name}; expected InvalidOperationException");
+                return;
+            }
+            ReportCheck(false, $"{step}: nothing was thrown; expected InvalidOperationException");
         }
 
         private const int reproMaxTurns = 50;

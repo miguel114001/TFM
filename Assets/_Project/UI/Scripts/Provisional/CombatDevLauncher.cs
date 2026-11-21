@@ -4,6 +4,7 @@ using AnadaEterna.Combat;
 using UnityEngine;
 using AnadaEterna.Core;
 using AnadaEterna.EnemyAI;
+using AnadaEterna.Run;
 
 namespace AnadaEterna.UI
 {
@@ -17,52 +18,66 @@ namespace AnadaEterna.UI
         [SerializeField, Min(0)] private int combatIndex;
         [SerializeField] private bool useUtilityAI = true;
         [SerializeField] private bool logAIDecisions = false;
+        [SerializeField] private CombatKind combatKind = CombatKind.Normal;
 
         void Start()
         {
+            if(RunSession.Current != null && RunSession.Current.HasPendingCombat)
+            {
+                //Si hay partida en curso el combate lo gestiona CombatSceneController
+                return;
+            }
             if(this.screen == null)
             {
-                Debug.LogWarning("SCREEN IS NULL", this);
+                Debug.LogWarning("CombatDevLauncher: screen is not assigned.", this);
                 return;
             }
             if(this.resultView == null)
             {
-                Debug.LogWarning("RESULT VIEW IS NULL", this);
+                Debug.LogWarning("CombatDevLauncher: result view is not assigned.", this);
                 return;
             }
             if(this.playerData == null)
             {
-                Debug.LogWarning("PLAYER DATA IS NULL", this);
+                Debug.LogWarning("CombatDevLauncher: player data is not assigned.", this);
                 return;
             }
             if(this.enemyDataList == null)
             {
-                Debug.LogWarning("ENEMY DATA LIST IS NULL", this);
+                Debug.LogWarning("CombatDevLauncher: enemy data list is not assigned.", this);
                 return;
             }
             for(int i = 0; i < this.enemyDataList.Count; i++)
             {
                 if(this.enemyDataList[i] == null)
                 {
-                    Debug.LogWarning($"ENEMY DATA LIST HAS AN EMPTY SLOT AT INDEX {i}", this);
+                    Debug.LogWarning($"CombatDevLauncher: enemy data list has an empty slot at index {i}.", this);
                     return;
                 }
             }
 
             RunSeed seed = ResolveSeed();
+            CombatRequest request = CombatRequest.ForNewCharacter(this.playerData, this.enemyDataList, seed, this.combatIndex, this.combatKind);
             CombatController controller = null;
             if (this.useUtilityAI)
             {
-               var utilitySource = new UtilityEnemyActionSource(seed, this.combatIndex, new CycleEnemyActionSource());
+                var utilitySource = new UtilityEnemyActionSource(seed, this.combatIndex, new CycleEnemyActionSource());
                 utilitySource.LogDecisions = this.logAIDecisions;
-                controller = CombatSetup.Create(this.playerData, this.enemyDataList, seed, this.combatIndex, utilitySource);
+                controller = CombatSetup.Create(request, utilitySource);
             }
             else
             {
-                controller = CombatSetup.Create(this.playerData, this.enemyDataList, seed, this.combatIndex, new CycleEnemyActionSource());
+                controller = CombatSetup.Create(request, new CycleEnemyActionSource());
             }
-            
-            this.resultView.SetRewardSource(new StandardCombatRewardSource(seed, this.combatIndex));
+
+            if (this.combatKind == CombatKind.Boss)
+            {
+                this.resultView.SetRewardSource(null);
+            }
+            else
+            {
+                this.resultView.SetRewardSource(new StandardCombatRewardSource(seed, this.combatIndex));
+            }
             this.resultView.GoldClaimed += this.OnGoldClaimed;
             this.resultView.CardClaimed += this.OnCardClaimed;
             this.resultView.ContinueRequested += this.OnContinueRequested;

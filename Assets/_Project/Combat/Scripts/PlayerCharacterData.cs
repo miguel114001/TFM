@@ -31,11 +31,11 @@ namespace AnadaEterna.Combat
         {
             if (string.IsNullOrWhiteSpace(this.characterNameKey))
             {
-                Debug.LogWarning($"Card '{name}' has an empty name key.", this);
+                Debug.LogWarning($"Player character '{name}' has an empty name key.", this);
             }
             else if (!TextTable.Contains(this.characterNameKey))
             {
-                Debug.LogWarning($"Card '{name}': key '{this.characterNameKey}' was not found in the text table.", this);
+                Debug.LogWarning($"Player character '{name}': key '{this.characterNameKey}' was not found in the text table.", this);
             }
         }
     }

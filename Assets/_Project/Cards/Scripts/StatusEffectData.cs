@@ -7,6 +7,7 @@ namespace AnadaEterna.Cards
     public class StatusEffectData : CharacterEffectData
     {
         [SerializeField] private StatusType status = StatusType.None;
+        public StatusType Status => this.status;
         public override string PlaceholderName => 
             this.status == StatusType.None ? string.Empty : this.status.ToString().ToLowerInvariant();
 

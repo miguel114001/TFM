@@ -14,6 +14,8 @@ namespace AnadaEterna.Combat
         private int currentHealth;
         private int shield = 0;
         private readonly Dictionary<StatusType, int> statusTurns = new Dictionary<StatusType, int>();
+        private bool deferNewStatuses;
+        private readonly HashSet<StatusType> deferredStatuses = new HashSet<StatusType>();
         public int CurrentHealth => this.currentHealth;
         public int MaxHealth => this.maxHealth;
         public bool IsAlive => this.CurrentHealth > 0;
@@ -29,14 +31,24 @@ namespace AnadaEterna.Combat
         //Raised once, when the health reaches 0, right after HealthChanged.
         public event Action<CombatCharacter> Died;
 
-        public CombatCharacter(int maxHealth)
+        //Starts with full health
+        public CombatCharacter(int maxHealth) : this(maxHealth, maxHealth)
+        {
+        }
+
+        //Starts with the given health
+        public CombatCharacter(int maxHealth, int currentHealth)
         {
             if (maxHealth <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(maxHealth), "maxHealth must be greater than zero.");
             }
+            if (currentHealth < 1 || currentHealth > maxHealth)
+            {
+                throw new ArgumentOutOfRangeException(nameof(currentHealth), currentHealth, "currentHealth must be between 1 and maxHealth.");
+            }
             this.maxHealth = maxHealth;
-            this.currentHealth = maxHealth;
+            this.currentHealth = currentHealth;
         }
 
         public int GetStatusTurns(StatusType statusType)
@@ -59,7 +71,7 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"TakeDamage called with negative damage value: {damage}. Use Heal() instead.");
                 return;
             }
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
                 return;
             }
@@ -76,7 +88,7 @@ namespace AnadaEterna.Combat
             }
             this.currentHealth = Math.Max(0, this.currentHealth - remainingDamage);
             HealthChanged?.Invoke(this);
-            if (!this.IsAlive)
+            if (!IsAlive)
             {
                 Died?.Invoke(this);
             }
@@ -93,7 +105,7 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"Heal called with negative amount value: {amount}. Use TakeDamage() instead.");
                 return;
             }
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
                 return;
             }
@@ -109,7 +121,7 @@ namespace AnadaEterna.Combat
         public void OnTurnStart()
         {
             //lo llama CombatCOntroller al inicio del turno
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
                 return;
             }
@@ -120,12 +132,14 @@ namespace AnadaEterna.Combat
             }
         }
 
-        //Hook called by the CombatController at the end of this character's turn
+        //Hook called at the end of the round, after every enemy has acted
         public void OnTurnEnd()
         {
-            //lo llama CombatController al final del turno
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
+                //Clear the deferral even when dead, so the flag is not left set
+                this.deferredStatuses.Clear();
+                this.deferNewStatuses = false;
                 return;
             }
             bool hasStatusChanged = false;
@@ -133,6 +147,10 @@ namespace AnadaEterna.Combat
             List<StatusType> statuses = new List<StatusType>(this.statusTurns.Keys);
             foreach (StatusType status in statuses)
             {
+                if (this.deferredStatuses.Contains(status))
+                {
+                    continue;
+                }
                 int remainingTurns = this.statusTurns[status] - 1;
                 if (remainingTurns <= 0)
                 {
@@ -144,6 +162,8 @@ namespace AnadaEterna.Combat
                 }
                 hasStatusChanged = true;
             }
+            this.deferredStatuses.Clear();
+            this.deferNewStatuses = false;
             if (hasStatusChanged)
             {
                 StatusChanged?.Invoke(this);
@@ -161,7 +181,7 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"GainShield called with negative amount value: {amount}.");
                 return;
             }
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
                 return;
             }
@@ -181,11 +201,15 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"ApplyStatusEffect called with non-positive turns value: {turns}.");
                 return;
             }
-            if(!this.IsAlive)
+            if(!IsAlive)
             {
                 return;
             }
             this.statusTurns[status] = GetStatusTurns(status) + turns;
+            if (this.deferNewStatuses)
+            {
+                this.deferredStatuses.Add(status);
+            }
             StatusChanged?.Invoke(this);
         }
 
@@ -213,6 +237,33 @@ namespace AnadaEterna.Combat
                 damage = (damage * VulnerableDamagePercent) / 100;
             }
             return damage;
+        }
+        public void BeginStatusDeferral()
+        {
+            //los status de ahora en adelante no se "restan" hasta el siguiente turno
+            this.deferNewStatuses = true;
+        }
+        public void LoseHealth(int amount)
+        {
+            if(amount == 0)
+            {
+                return;
+            }
+            if(amount < 0)
+            {
+                Debug.LogWarning($"LoseHealth called with negative amount value: {amount}");
+                return;
+            }
+            if (!IsAlive)
+            {
+                return;
+            }
+            this.currentHealth = Math.Max(0, this.currentHealth - amount);
+            HealthChanged?.Invoke(this);
+            if (!IsAlive)
+            {
+                Died?.Invoke(this);
+            }
         }
         
     }

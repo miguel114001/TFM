@@ -87,7 +87,7 @@ namespace AnadaEterna.Combat
             return expected;
         }
 
-        private static bool IsOpponentTarget(EffectTarget target)
+        public static bool IsOpponentTarget(EffectTarget target)
         {
             return target == EffectTarget.SelectedEnemy || target == EffectTarget.AllEnemies || target == EffectTarget.RandomEnemy;
         }

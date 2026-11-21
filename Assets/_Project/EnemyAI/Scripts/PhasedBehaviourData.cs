@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AnadaEterna.Combat;
 using UnityEngine;
@@ -9,19 +10,21 @@ namespace AnadaEterna.EnemyAI
     {
         [SerializeField] private EnemyArchetypeData initialArchetype;
         [SerializeField] private List<BehaviourPhase> phases = new List<BehaviourPhase>();
+        [SerializeField] private List<EnemyActionData> initialActions = new List<EnemyActionData>();
         public EnemyArchetypeData InitialArchetype => this.initialArchetype;
         public IReadOnlyList<BehaviourPhase> Phases => this.phases;
+        public IReadOnlyList<EnemyActionData> InitialActions => this.initialActions;
 
         public EnemyArchetypeData GetArchetype(int phaseIndex)
         {
-            if(phaseIndex == 0)
-            {
-                return this.initialArchetype;
-            }
-            else
-            {
-                return this.phases[phaseIndex - 1].Archetype;
-            }
+            CheckPhaseIndex(phaseIndex);
+            return phaseIndex == 0 ? this.initialArchetype : this.phases[phaseIndex - 1].Archetype;
+        }
+
+        public IReadOnlyList<EnemyActionData> GetActions(int phaseIndex)
+        {
+            CheckPhaseIndex(phaseIndex);
+            return phaseIndex == 0 ? this.initialActions : this.phases[phaseIndex - 1].Actions;
         }
 
         private void OnValidate()
@@ -30,6 +33,7 @@ namespace AnadaEterna.EnemyAI
             {
                 Debug.LogWarning($"Phased behaviour '{name}' has no initial archetype.", this);
             }
+            ValidateActions(this.initialActions, "initial phase");
             if(this.phases == null || this.phases.Count == 0)
             {
                 Debug.LogWarning($"Phased behaviour '{name}' has no phases. Use a plain archetype instead.", this);
@@ -47,6 +51,7 @@ namespace AnadaEterna.EnemyAI
                 {
                     Debug.LogWarning($"Phased behaviour '{name}': phase {i} has no archetype.", this);
                 }
+                ValidateActions(phase.Actions, $"phase {i}");
                 float threshold = phase.HealthThreshold;
                 if(threshold <= 0f || threshold >= 1f)
                 {
@@ -59,6 +64,43 @@ namespace AnadaEterna.EnemyAI
                 previousThreshold = threshold;
             }
         }
-
+        private void ValidateActions(IReadOnlyList<EnemyActionData> actions, string label)
+        {
+            if(actions == null || actions.Count == 0)
+            {
+                return;
+            }
+            HashSet<EnemyActionData> seen = new HashSet<EnemyActionData>();
+            bool hasAttack = false;
+            for(int i = 0; i < actions.Count; i++)
+            {
+                EnemyActionData action = actions[i];
+                if(action == null)
+                {
+                    Debug.LogWarning($"Phased behaviour '{name}': {label} action {i} is null.", this);
+                    continue;
+                }
+                if(!seen.Add(action))
+                {
+                    Debug.LogWarning($"Phased behaviour '{name}': {label} action '{action.name}' is duplicated (entry {i}).", this);
+                }
+                if((action.Intent & IntentCategory.Attack) != 0)
+                {
+                    hasAttack = true;
+                }
+            }
+            if(!hasAttack)
+            {
+                Debug.LogWarning($"Phased behaviour '{name}': {label} has no action with Attack intent.", this);
+            }
+        }
+        private void CheckPhaseIndex(int phaseIndex)
+        {
+            int count = this.phases == null ? 0 : this.phases.Count;
+            if(phaseIndex < 0 || phaseIndex > count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(phaseIndex), phaseIndex, "Index out of range");
+            }
+        }
     }
 }

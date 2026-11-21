@@ -12,5 +12,6 @@ namespace AnadaEterna.Core
         void ApplyStatusEffect(StatusType statusType, int turns);
         int ModifyOutgoingDamage(int damage);
         int ModifyIncomingDamage(int damage);
+        void LoseHealth(int amount);
     }
 }

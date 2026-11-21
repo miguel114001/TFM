@@ -168,13 +168,13 @@ namespace AnadaEterna.Combat
         //the enemy actions one by one calls BeginEnemyTurn and AdvanceEnemyTurn itself instead.
         public void EndPlayerTurn()
         {
-            if (!this.BeginEnemyTurn())
+            if (!BeginEnemyTurn())
             {
                 return;
             }
             while (this.phase == CombatPhase.EnemyTurn)
             {
-                this.AdvanceEnemyTurn();
+                AdvanceEnemyTurn();
             }
         }
 
@@ -186,7 +186,7 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"Cannot advance the enemy turn in phase {this.phase}.");
                 return;
             }
-            int index = this.FindNextActingIndex();
+            int index = FindNextActingIndex();
             if (index >= 0)
             {
                 CombatEnemy enemy = this.enemies[index];
@@ -195,18 +195,19 @@ namespace AnadaEterna.Combat
                 EffectExecutor.Execute(action, enemy.Character, this.playerCharacter, this.playerInstances, this.enemyCharacters, this.randomStream);
                 enemy.ClearPreparedAction();
                 EnemyActionExecuted?.Invoke(enemy, action);
-                this.CheckCombatEnd();
+                CheckCombatEnd();
                 return;
             }
             foreach(CombatEnemy enemy in this.enemies)
             {
                 enemy.Character.OnTurnEnd();
             }
+            this.playerCharacter.OnTurnEnd();
             if (this.CheckCombatEnd())
             {
                 return;
             }
-            this.StartPlayerTurn();
+            StartPlayerTurn();
         }
 
         public bool CanSpendEnergy(int amount)
@@ -378,7 +379,7 @@ namespace AnadaEterna.Combat
                 return false;
             }
             this.playerDeck.DiscardHand();
-            this.playerCharacter.OnTurnEnd();
+            this.playerCharacter.BeginStatusDeferral();
             this.phase = CombatPhase.EnemyTurn;
             this.enemyTurnIndex = 0;
 
@@ -387,6 +388,7 @@ namespace AnadaEterna.Combat
                 if (enemy.Character.IsAlive)
                 {
                     enemy.Character.OnTurnStart();
+                    enemy.Character.BeginStatusDeferral();
                 }
             }
             if (this.CheckCombatEnd())

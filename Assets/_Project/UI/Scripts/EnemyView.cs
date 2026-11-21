@@ -21,6 +21,7 @@ namespace AnadaEterna.UI
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private Image portraitImage;
         [SerializeField] private HealthBarView healthBar;
+        [SerializeField] private StatusRowView statusRow;
         [SerializeField] private IntentView intentView;
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField, Range(0, 1)] private float deadAlpha = 0.35f;
@@ -29,6 +30,7 @@ namespace AnadaEterna.UI
         [SerializeField] private Color hoveredColor = new Color(1f, 0.92f, 0.2f, 1f);
         [SerializeField] private Color actingColor = new Color(1f, 0.3f, 0.2f, 1f);
         private CombatEnemy enemy;
+        private CombatCharacter opponent;
         private bool hovered;
         private bool targeting;
         private bool acting;
@@ -38,33 +40,39 @@ namespace AnadaEterna.UI
 
         public CombatEnemy Enemy => this.enemy;
 
-        public void Bind(CombatEnemy cEnemy, TooltipView tooltip)
+        public void Bind(CombatEnemy cEnemy, CombatCharacter opponent, TooltipView tooltip)
         {
             if(cEnemy == null)
             {
                 throw new ArgumentNullException(nameof(cEnemy));
             }
+            if(opponent == null)
+            {
+                throw new ArgumentNullException(nameof(opponent));
+            }
             Unbind();
             this.enemy = cEnemy;
+            this.opponent = opponent;
 
             this.nameText.text = TextTable.Get(this.enemy.Data.EnemyNameKey);
             Sprite sprite = this.enemy.Data.EnemySprite;
             this.portraitImage.sprite = sprite;
             this.portraitImage.enabled = (sprite != null);
 
-            this.enemy.Character.HealthChanged += this.OnHealthChanged;
-            this.enemy.Character.ShieldChanged += this.OnShieldChanged;
-            this.enemy.Character.Died += this.OnDied;
-            this.enemy.PreparedActionChanged += this.OnPreparedActionChanged;
-            this.enemy.Character.StatusChanged += this.OnStatusChanged;
+            this.enemy.Character.HealthChanged += OnHealthChanged;
+            this.enemy.Character.ShieldChanged += OnShieldChanged;
+            this.enemy.Character.Died += OnDied;
+            this.enemy.PreparedActionChanged += OnPreparedActionChanged;
+            this.enemy.Character.StatusChanged += OnStatusChanged;
+            this.opponent.StatusChanged += OnOpponentStatusChanged;
 
-            this.RefreshHealth();
-            this.RefreshShield();
-            this.RefreshStatus();
-            this.RefreshAlive();
-            this.RefreshIntent();
-            this.RefreshHighlight();
-            this.healthBar.BindStatusTooltip(tooltip, this.enemy.Character);
+            RefreshHealth();
+            RefreshShield();
+            RefreshStatus();
+            RefreshAlive();
+            RefreshIntent();
+            RefreshHighlight();
+            this.statusRow.BindStatusTooltip(tooltip, this.enemy.Character);
         }
 
         public void Unbind()
@@ -73,36 +81,41 @@ namespace AnadaEterna.UI
             {
                 return;
             }
-            this.enemy.Character.HealthChanged -= this.OnHealthChanged;
-            this.enemy.Character.ShieldChanged -= this.OnShieldChanged;
-            this.enemy.Character.Died -= this.OnDied;
-            this.enemy.PreparedActionChanged -= this.OnPreparedActionChanged;
-            this.enemy.Character.StatusChanged -= this.OnStatusChanged;
-            this.healthBar.UnbindStatusTooltip();
+            this.enemy.Character.HealthChanged -= OnHealthChanged;
+            this.enemy.Character.ShieldChanged -= OnShieldChanged;
+            this.enemy.Character.Died -= OnDied;
+            this.enemy.PreparedActionChanged -= OnPreparedActionChanged;
+            this.enemy.Character.StatusChanged -= OnStatusChanged;
+            if (this.opponent != null)
+            {
+                this.opponent.StatusChanged -= OnOpponentStatusChanged;
+                this.opponent = null;
+            }
+            this.statusRow.UnbindStatusTooltip();
             this.enemy = null;
             //The flags are reset here
             this.hovered = false;
             this.targeting = false;
             this.acting = false;
-            this.RefreshHighlight();
+            RefreshHighlight();
         }
 
         public void SetTargeting(bool value)
         {
             this.targeting = value;
-            this.RefreshHighlight();
+            RefreshHighlight();
         }
 
         public void SetActing(bool value)
         {
             this.acting = value;
-            this.RefreshHighlight();
+            RefreshHighlight();
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             this.hovered = true;
-            this.RefreshHighlight();
+            RefreshHighlight();
             if(this.enemy != null)
             {
                 this.HoverChanged?.Invoke(this.enemy, true);
@@ -116,7 +129,7 @@ namespace AnadaEterna.UI
             {
                 this.HoverChanged?.Invoke(this.enemy, false);
             }
-            this.RefreshHighlight();
+            RefreshHighlight();
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -130,25 +143,26 @@ namespace AnadaEterna.UI
 
         private void OnHealthChanged(CombatCharacter sender)
         {
-            this.RefreshHealth();
+            RefreshHealth();
         }
 
         private void OnDied(CombatCharacter sender)
         {
-            this.RefreshAlive();
-            this.RefreshIntent();
-            this.RefreshStatus();
-            this.RefreshHighlight();
+            RefreshAlive();
+            RefreshIntent();
+            RefreshStatus();
+            RefreshHighlight();
         }
 
         private void OnPreparedActionChanged(CombatEnemy sender)
         {
-            this.RefreshIntent();
+            RefreshIntent();
         }
 
         private void OnStatusChanged(CombatCharacter sender)
         {
-            this.RefreshStatus();
+            RefreshStatus();
+            RefreshIntent();
         }
 
         private void RefreshHealth()
@@ -166,14 +180,11 @@ namespace AnadaEterna.UI
 
         private void RefreshIntent()
         {
-            if (this.enemy.Character.IsAlive)
-            {
-                this.intentView.Show(this.enemy.PreparedAction);
-            }
-            else
-            {
-                this.intentView.Show(null);
-            }
+            EnemyActionData action = this.enemy.Character.IsAlive ? this.enemy.PreparedAction : null;
+            IntentPreview preview = action != null
+                ? IntentPreview.Build(action, this.enemy.Character, this.opponent)
+                : null;
+            this.intentView.Show(action, preview);
         }
 
         private void RefreshHighlight()
@@ -217,21 +228,25 @@ namespace AnadaEterna.UI
 
         private void RefreshStatus()
         {
-            this.healthBar.ShowStatus(StatusTextFormatter.FormatStatusText(this.enemy.Character));
+            this.statusRow.ShowStatuses(StatusTextFormatter.FormatStatusEntries(this.enemy.Character));
         }
 
         private void OnDisable()
         {
-            this.Unbind();
+            Unbind();
         }
 
         private void OnShieldChanged(CombatCharacter sender)
         {
-            this.RefreshShield();
+            RefreshShield();
         }
         private void RefreshShield()
         {
-            this.healthBar.ShowShield(this.enemy.Character.Shield);
+            this.statusRow.ShowShield(this.enemy.Character.Shield);
+        }
+        private void OnOpponentStatusChanged(CombatCharacter sender)
+        {
+            RefreshIntent();
         }
 
     }

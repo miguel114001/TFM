@@ -14,14 +14,20 @@ namespace AnadaEterna.UI
     {
         private const string VictoryTextKey = "ui.result.victory.text";
         private const string DefeatTextKey = "ui.result.defeat.text";
-        private const string SkipLabelKey = "ui.result.skip.label";
         private const string ContinueLabelKey = "ui.result.continue.label";
+        private const string VictorySubtitleKey = "ui.result.victory.subtitle";
+        private const string BossSubtitleKey = "ui.result.boss.subtitle";
+        private const string DefeatSubtitleKey = "ui.result.defeat.subtitle";
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private RewardView rewardView;
         [SerializeField] private Button exitButton;
         [SerializeField] private TMP_Text exitLabel;
         [SerializeField, Min(0f)] private float showDelaySeconds = 0.8f;
+        [SerializeField] private TMP_Text subtitleText;
+        [SerializeField] private GameObject box;
+        [SerializeField] private Color victoryTitleColor = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
+        [SerializeField] private Color defeatTitleColor = new Color32(0xFF, 0x8A, 0x7A, 0xFF);
         private CombatController controller;
         private ICombatRewardSource rewardSource;
         private Coroutine waitTimerCoroutine;
@@ -52,9 +58,10 @@ namespace AnadaEterna.UI
         {
             this.Unbind();
             if (this.panel == null || this.titleText == null || this.rewardView == null
-                || this.exitButton == null || this.exitLabel == null)
+                || this.exitButton == null || this.exitLabel == null
+                || this.subtitleText == null || this.box == null)
             {
-                Debug.LogWarning("CombatResultView: panel, titleText, rewardView, exitButton or exitLabel is not assigned.", this);
+                Debug.LogWarning("CombatResultView: panel, titleText, rewardView, exitButton, exitLabel, subtitleText or box is not assigned.", this);
                 return;
             }
             this.controller = controller;
@@ -64,7 +71,7 @@ namespace AnadaEterna.UI
             this.exitButton.onClick.AddListener(this.OnExitClicked);
             this.rewardView.GoldClaimed += this.OnRewardGoldClaimed;
             this.rewardView.CardClaimed += this.OnRewardCardClaimed;
-            this.rewardView.StateChanged += this.RefreshExitLabel;
+            this.rewardView.StateChanged += this.OnRewardStateChanged;
             this.controller.CombatEnded += this.OnCombatEnded;
 
             if (this.controller.Phase == CombatPhase.Ended)
@@ -88,7 +95,7 @@ namespace AnadaEterna.UI
             {
                 this.rewardView.GoldClaimed -= this.OnRewardGoldClaimed;
                 this.rewardView.CardClaimed -= this.OnRewardCardClaimed;
-                this.rewardView.StateChanged -= this.RefreshExitLabel;
+                this.rewardView.StateChanged -= this.OnRewardStateChanged;
             }
             if (this.controller != null)
             {
@@ -128,8 +135,12 @@ namespace AnadaEterna.UI
                 return;
             }
             this.panel.SetActive(true);
+            //The box always starts visible, even if a previous combat closed with the card choice open
+            this.box.SetActive(true);
             this.titleText.text = TextTable.Get(GetTitleKey(result));
-            if (result == CombatResult.Victory)
+            bool victory = result == CombatResult.Victory;
+            this.titleText.color = victory ? this.victoryTitleColor : this.defeatTitleColor;
+            if (victory)
             {
                 CombatReward reward = null;
                 if (this.rewardSource != null)
@@ -137,23 +148,21 @@ namespace AnadaEterna.UI
                     reward = this.rewardSource.GetReward(this.controller);
                 }
                 this.rewardView.Show(reward);
+                //No reward source means the boss: it ends the run and gives no reward
+                this.subtitleText.text = TextTable.Get(reward != null ? VictorySubtitleKey : BossSubtitleKey);
             }
             else
             {
                 this.rewardView.Hide();
+                this.subtitleText.text = TextTable.Get(DefeatSubtitleKey);
             }
-            this.RefreshExitLabel();
+            this.exitLabel.text = TextTable.Get(ContinueLabelKey);
         }
 
-        //"Skip" warns the player
-        private void RefreshExitLabel()
+        //The box hides while the reward view shows the card choice
+        private void OnRewardStateChanged()
         {
-            if (this.controller == null)
-            {
-                return;
-            }
-            bool skip = this.controller.Result == CombatResult.Victory && this.rewardView.HasUnclaimedRewards;
-            this.exitLabel.text = TextTable.Get(skip ? SkipLabelKey : ContinueLabelKey);
+            this.box.SetActive(!this.rewardView.IsChoosingCard);
         }
 
         private void OnExitClicked()
@@ -164,7 +173,7 @@ namespace AnadaEterna.UI
             }
             CombatResult result = this.controller.Result;
             this.exitButton.interactable = false;
-            this.rewardView.Hide();
+            //this.rewardView.Hide();
             ContinueRequested?.Invoke(result);
         }
 

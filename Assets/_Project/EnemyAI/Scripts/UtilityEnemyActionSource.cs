@@ -11,12 +11,17 @@ namespace AnadaEterna.EnemyAI
     {
         //threshold para considerar candidatos acciones con puntuacion >= best * 0.95
         private const float TieTolerance = 0.95f; 
+        //Evitar bucles d'accions que no son d'atac en alguns casos concrets
+        private const int MaxNonAttackRepeats = 2;
+        private readonly Dictionary<CombatEnemy, ActionHistory> histories = new Dictionary<CombatEnemy, ActionHistory>();
         private readonly RandomStream randomStream;
         //fallback para enemigos sin archetype
         private readonly IEnemyActionSource fallbackSource;
         //para llamar al warning solo 1 vez por enemigo
         private readonly HashSet<CombatEnemy> warnedEnemies = new HashSet<CombatEnemy>();
         private readonly Dictionary<CombatEnemy, int> currentPhases = new Dictionary<CombatEnemy, int>();
+        //para avisar solo 1 vez por enemigo cuando la lista de la fase no coincide con sus acciones
+        private readonly HashSet<CombatEnemy> warnedEmptyPhaseActions = new HashSet<CombatEnemy>();
         public bool LogDecisions { get; set; }
 
         public UtilityEnemyActionSource(RunSeed seed, int combatIndex, IEnemyActionSource fallbackSource)
@@ -50,6 +55,9 @@ namespace AnadaEterna.EnemyAI
                 return this.fallbackSource.ChooseAction(context);
             }
 
+            IReadOnlyList<EnemyActionData> allActions = enemyData.Actions;
+            IReadOnlyList<EnemyActionData> actions = this.GetAllowedActions(enemyData, context.Enemy, phaseInfo.Index);
+
             StringBuilder log = null;
             int headerLength = 0;
             if(this.LogDecisions)
@@ -59,6 +67,9 @@ namespace AnadaEterna.EnemyAI
                 if(phaseInfo.HasPhases)
                 {
                     log.Append($", phase {phaseInfo.Index + 1}/{phaseInfo.Count + 1}");
+                    int allowedCount = actions == null ? 0 : actions.Count;
+                    int totalCount = allActions == null ? 0 : allActions.Count;
+                    log.Append($" · {allowedCount}/{totalCount} actions");
                 }
                 log.Append(")");
                 headerLength = log.Length;
@@ -69,15 +80,16 @@ namespace AnadaEterna.EnemyAI
             }
 
             EnemyActionData chosen = null;
-            IReadOnlyList<EnemyActionData> actions = enemyData.Actions;
             if(actions == null || actions.Count == 0)
             {
                 Debug.LogWarning($"UtilityEnemyActionSource: enemy '{enemyData.name}' has no actions", enemyData);
             }
             else
             {
-                chosen = this.ChooseFromActions(archetype, actions, context, log);
+                chosen = ChooseFromActions(archetype, context.Enemy, actions, context, log);
             }
+
+            this.RecordChoice(context.Enemy, chosen);
 
             if(log != null)
             {
@@ -88,7 +100,7 @@ namespace AnadaEterna.EnemyAI
             return chosen;
         }
 
-        private EnemyActionData ChooseFromActions(EnemyArchetypeData archetype, IReadOnlyList<EnemyActionData> actions, EnemyActionContext context, StringBuilder log)
+        private EnemyActionData ChooseFromActions(EnemyArchetypeData archetype, CombatEnemy enemy, IReadOnlyList<EnemyActionData> actions, EnemyActionContext context, StringBuilder log)
         {
             //score every no null action and track best score
             var scoredActions = new List<EnemyActionData>(actions.Count);
@@ -107,9 +119,18 @@ namespace AnadaEterna.EnemyAI
                     lineLog.Clear();
                 }
                 float score = UtilityScorer.ScoreAction(archetype, action, context, lineLog);
+                bool onCooldown = this.IsOnCooldown(enemy, action);
+                if(onCooldown)
+                {
+                    score = 0;
+                }
                 if(log != null)
                 {
                     log.Append($"\n  {action.name} = {score:0.00}  ").Append(lineLog);
+                    if(onCooldown)
+                    {
+                        log.Append($" (cooldown: repeated {this.histories[enemy].Repeats} turns)");
+                    }
                 }
                 scoredActions.Add(action);
                 scores.Add(score);
@@ -128,6 +149,15 @@ namespace AnadaEterna.EnemyAI
                     {
                         return scoredActions[i];
                     }
+                }
+                //no attack available: fallback to first action so the enemy never gets stuck
+                if(scoredActions.Count > 0)
+                {
+                    if(log != null)
+                    {
+                        log.Append("\n  no attack available: fallback to first action");
+                    }
+                    return scoredActions[0];
                 }
                 return null;
             }
@@ -191,25 +221,102 @@ namespace AnadaEterna.EnemyAI
             }
             return null;
         }
+        private IReadOnlyList<EnemyActionData> GetAllowedActions(EnemyData enemyData, CombatEnemy enemy, int phaseIndex)
+        {
+            IReadOnlyList<EnemyActionData> allActions = enemyData.Actions;
+            if(allActions == null || allActions.Count == 0)
+            {
+                return allActions;
+            }
+            //plain archetypes keep using every enemy action
+            if(!(enemyData.Behaviour is PhasedBehaviourData phased))
+            {
+                return allActions;
+            }
+            //empty phase list = all the enemy actions
+            IReadOnlyList<EnemyActionData> phaseActions = phased.GetActions(phaseIndex);
+            if(phaseActions == null || phaseActions.Count == 0)
+            {
+                return allActions;
+            }
+
+            HashSet<EnemyActionData> phaseSet = new HashSet<EnemyActionData>(phaseActions);
+            List<EnemyActionData> allowed = new List<EnemyActionData>(allActions.Count);
+            for(int i = 0; i < allActions.Count; i++)
+            {
+                EnemyActionData action = allActions[i];
+                if(action != null && phaseSet.Contains(action))
+                {
+                    allowed.Add(action);
+                }
+            }
+
+            if(allowed.Count == 0)
+            {
+                if(this.warnedEmptyPhaseActions.Add(enemy))
+                {
+                    Debug.LogWarning($"Enemy '{enemyData.name}': phase {phaseIndex + 1} actions do not match any enemy action, using all actions", enemyData);
+                }
+                return allActions;
+            }
+            return allowed;
+        }
+        private bool IsOnCooldown(CombatEnemy enemy, EnemyActionData action)
+        {
+            if(!this.histories.TryGetValue(enemy, out ActionHistory history))
+            {
+                return false;
+            }
+            return history.LastAction == action && (action.Intent & IntentCategory.Attack) == 0 && history.Repeats >= MaxNonAttackRepeats;
+        }
+        private void RecordChoice(CombatEnemy enemy, EnemyActionData chosen)
+        {
+            if(chosen == null)
+            {
+                return;
+            }
+            this.histories.TryGetValue(enemy, out ActionHistory history);
+            if(history.LastAction == chosen)
+            {
+                history.Repeats++;
+            }
+            else
+            {
+                history.LastAction = chosen;
+                history.Repeats = 1;
+            }
+            this.histories[enemy] = history;
+        }
 
         private readonly struct PhaseInfo
         {
-            public int Index { get; }
-            public int PreviousIndex { get; }
-            public int Count { get; }
-            public float HealthRatio { get; }
-            public float Threshold { get; }
-            public bool HasPhases => this.Count > 0;
-            public bool Changed => this.Index != this.PreviousIndex;
+            private readonly int index;
+            private readonly int previousIndex;
+            private readonly int count;
+            private readonly float healthRatio;
+            private readonly float threshold;
+
+            public int Index => this.index;
+            public int PreviousIndex => this.previousIndex;
+            public int Count => this.count;
+            public float HealthRatio => this.healthRatio;
+            public float Threshold => this.threshold;
+            public bool HasPhases => this.count > 0;
+            public bool Changed => this.index != this.previousIndex;
 
             public PhaseInfo(int index, int previousIndex, int count, float healthRatio, float threshold)
             {
-                this.Index = index;
-                this.PreviousIndex = previousIndex;
-                this.Count = count;
-                this.HealthRatio = healthRatio;
-                this.Threshold = threshold;
+                this.index = index;
+                this.previousIndex = previousIndex;
+                this.count = count;
+                this.healthRatio = healthRatio;
+                this.threshold = threshold;
             }
+        }
+        private struct ActionHistory
+        {
+            public EnemyActionData LastAction;
+            public int Repeats;
         }
     }
 }

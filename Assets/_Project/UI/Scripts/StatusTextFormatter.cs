@@ -39,23 +39,33 @@ namespace AnadaEterna.UI
         }
         public static string FormatStatusText(CombatCharacter character)
         {
+            return string.Join(Separator, FormatStatusEntries(character));
+        }
+
+        public static List<string> FormatStatusEntries(CombatCharacter character)
+        {
+            List<string> statusTexts = new List<string>();
             if (character == null || !character.IsAlive)
             {
-                return string.Empty;
+                return statusTexts;
             }
-            List<string> statusTexts = new List<string>();
             foreach (var status in statusOrder)
             {
                 int statusTurns = character.GetStatusTurns(status);
                 if(statusTurns > 0)
                 {
-                    string statusKey = GetStatusKey(status);
-                    string statusText = TextTable.Get(statusKey);
-                    statusTexts.Add($"{statusText} ({statusTurns})");
+                    statusTexts.Add(FormatStatus(status, statusTurns));
                 }
-        
+
             }
-            return string.Join(Separator, statusTexts);
+            return statusTexts;
+        }
+
+        //Text of a single status, the same one the status row and the intent show
+        public static string FormatStatus(StatusType status, int turns)
+        {
+            string statusText = TextTable.Get(GetStatusKey(status));
+            return $"{statusText} {turns}";
         }
 
         public static string FormatStatusTooltip(CombatCharacter character)

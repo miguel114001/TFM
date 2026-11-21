@@ -31,7 +31,7 @@ namespace AnadaEterna.UI
                 this.enemyViewList.Add(view);
                 view.Clicked += this.OnEnemyViewClicked;
                 view.HoverChanged += this.OnEnemyViewHoverChanged;
-                view.Bind(enemy, this.tooltipView);
+                view.Bind(enemy,controller.PlayerCharacter, this.tooltipView);
             }
         }
 

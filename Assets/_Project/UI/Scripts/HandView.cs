@@ -4,6 +4,7 @@ using AnadaEterna.Cards;
 using AnadaEterna.Combat;
 using AnadaEterna.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AnadaEterna.UI
 {
@@ -11,6 +12,8 @@ namespace AnadaEterna.UI
     {
         [SerializeField] private CardView cardViewPrefab;
         [SerializeField] private Transform container;
+        [SerializeField] private HorizontalLayoutGroup layout;
+        [SerializeField] private float preferredSpacing = 16f;
         private CombatDeck deck;
         private CombatController controller;
         private bool hoverEnabled = true;
@@ -35,8 +38,8 @@ namespace AnadaEterna.UI
             this.hoverEnabled = this.controller.Phase != CombatPhase.Ended;
             this.playerCharacter.StatusChanged += this.OnPlayerStatusChanged;
             this.deck = controller.CombatDeck;
-            this.deck.PilesChanged += this.Refresh;
-            this.Refresh();
+            this.deck.PilesChanged += Refresh;
+            Refresh();
         }
 
         public override void Unbind()
@@ -53,7 +56,7 @@ namespace AnadaEterna.UI
             }
             if (this.deck != null)
             {
-                this.deck.PilesChanged -= this.Refresh;
+                this.deck.PilesChanged -= Refresh;
                 this.deck = null;
             }
             foreach (CardView view in this.cardViews.Values)
@@ -121,6 +124,7 @@ namespace AnadaEterna.UI
                 view.transform.SetSiblingIndex(i);
                 view.SetSelected(card == this.selectedCard);
             }
+            UpdateSpacing(hand.Count);
         }
 
         private void OnCardViewClicked(CardInstance card)
@@ -172,6 +176,25 @@ namespace AnadaEterna.UI
                     view.SetPreviewTarget(null);
                 }
             }
+        }
+        private void UpdateSpacing(int count)
+        {
+            if(this.layout == null)
+            {
+                return;
+            }
+            float cardWidth = ((RectTransform)this.cardViewPrefab.transform).rect.width;
+            float available = ((RectTransform)this.container).rect.width;
+            float spacing = this.preferredSpacing;
+            if(count > 1)
+            {
+                float needed = count * cardWidth + (count - 1) * this.preferredSpacing;
+                if(needed > available)
+                {
+                    spacing = (available - count * cardWidth) / (count - 1);
+                }
+            }
+            this.layout.spacing = spacing;
         }
 
     }

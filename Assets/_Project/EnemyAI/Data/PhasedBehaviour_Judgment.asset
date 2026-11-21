@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c9a6e573a699e4a8b2a5ac79bc29af, type: 3}
+  m_Name: PhasedBehaviour_Judgment
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.EnemyAI.PhasedBehaviourData
+  initialArchetype: {fileID: 11400000, guid: e4882f6ec086fca47bf44fab54c23d21, type: 2}
+  phases:
+  - healthThreshold: 0.4
+    archetype: {fileID: 11400000, guid: be13afcb7ef2ef34c891ce57b751ae34, type: 2}
+    actions:
+    - {fileID: 11400000, guid: 25b184f4cf39b3341906bd2ab0ef6e89, type: 2}
+  initialActions:
+  - {fileID: 11400000, guid: 123801c550b93c84ba3afad1687355fd, type: 2}
+  - {fileID: 11400000, guid: 111f11ad516cd804295c4c3d5fcbda1a, type: 2}
+  - {fileID: 11400000, guid: e71068825fb999240b4f3bce8b33e7ff, type: 2}
