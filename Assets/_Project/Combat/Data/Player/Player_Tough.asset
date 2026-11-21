@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb1cec459a5792b4580fc86cffb3a187, type: 3}
+  m_Name: Player_Tough
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.PlayerCharacterData
+  maxHealth: 100
+  turnEnergyAmount: 3
+  turnCardDrawAmount: 5
+  starterDeck: {fileID: 11400000, guid: fdfd05a14554b6248993a022ee936c49, type: 2}
+  characterNameKey: character.test.name
+  characterSprite: {fileID: 21300000, guid: 6f37649fb1b041242a1bca736da3e33c, type: 3}
+  cardPool: {fileID: 11400000, guid: 756b4afc153ca784d8bc28a0b4f2ac7f, type: 2}

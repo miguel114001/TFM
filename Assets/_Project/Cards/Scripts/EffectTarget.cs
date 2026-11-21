@@ -8,6 +8,8 @@ namespace AnadaEterna.Cards
         Self = 1,
         SelectedEnemy = 2,
         AllEnemies = 3,
-        RandomEnemy = 4
+        RandomEnemy = 4,
+        MostInjuredAlly = 5,
+        AllAllies = 6
     }
 }

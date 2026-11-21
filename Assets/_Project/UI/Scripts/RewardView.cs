@@ -15,19 +15,31 @@ namespace AnadaEterna.UI
         private const string AddCardLabelKey = "ui.reward.addcard.label";
         private const string ChooseCardTextKey = "ui.reward.choosecard.text";
         private const string BackLabelKey = "ui.reward.back.label";
+        private const string ClaimLabelKey = "ui.reward.claim.label";
+        private const string ChooseLabelKey = "ui.reward.choose.label";
+        private const string ClaimedLabelKey = "ui.reward.claimed.label";
+        private const string ChooseCardSubtitleKey = "ui.reward.choosecard.subtitle";
         [SerializeField] private GameObject goldRow;
         [SerializeField] private Button goldButton;
         [SerializeField] private TMP_Text goldLabel;
+        [SerializeField] private TMP_Text goldHint;
+        [SerializeField] private CanvasGroup goldGroup;
         [SerializeField] private GameObject cardRow;
         [SerializeField] private Button cardButton;
         [SerializeField] private TMP_Text cardLabel;
+        [SerializeField] private TMP_Text cardHint;
+        [SerializeField] private CanvasGroup cardGroup;
         [SerializeField] private GameObject rowsPanel;
         [SerializeField] private GameObject choicePanel;
         [SerializeField] private TMP_Text choiceTitleText;
+        [SerializeField] private TMP_Text choiceSubtitleText;
         [SerializeField] private Transform choiceContainer;
         [SerializeField] private CardView cardViewPrefab;
         [SerializeField] private Button backButton;
         [SerializeField] private TMP_Text backLabel;
+        [SerializeField, Range(0, 1)] private float claimedAlpha = 0.45f;
+        [SerializeField] private Color actionColor = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
+        [SerializeField] private Color claimedColor = new Color32(0xC8, 0xC8, 0xD0, 0xFF);
         private CombatReward reward;
         private bool goldClaimed;
         private bool cardClaimed;
@@ -37,19 +49,7 @@ namespace AnadaEterna.UI
         public event Action<CardData> CardClaimed;
         public event Action StateChanged;
 
-        public bool HasUnclaimedRewards
-        {
-            get
-            {
-                if (this.reward == null)
-                {
-                    return false;
-                }
-                bool goldPending = this.reward.Gold > 0 && !this.goldClaimed;
-                bool cardPending = this.reward.CardChoices.Count > 0 && !this.cardClaimed;
-                return goldPending || cardPending;
-            }
-        }
+        public bool IsChoosingCard => this.choicePanel != null && this.choicePanel.activeSelf;
 
         public void Show(CombatReward reward)
         {
@@ -63,12 +63,16 @@ namespace AnadaEterna.UI
 
             if (hasGold)
             {
-                this.goldLabel.text = $"{TextTable.Get(GoldLabelKey)}: {reward.Gold}";
+                this.goldLabel.text = $"{reward.Gold} {TextTable.Get(GoldLabelKey)}";
             }
             this.cardLabel.text = TextTable.Get(AddCardLabelKey);
             this.choiceTitleText.text = TextTable.Get(ChooseCardTextKey);
+            this.choiceSubtitleText.text = TextTable.Get(ChooseCardSubtitleKey);
             this.backLabel.text = TextTable.Get(BackLabelKey);
 
+            //Both rows start unclaimed
+            this.SetRowState(this.goldButton, this.goldGroup, this.goldHint, false, ClaimLabelKey);
+            this.SetRowState(this.cardButton, this.cardGroup, this.cardHint, false, ChooseLabelKey);
             this.goldRow.SetActive(hasGold);
             this.cardRow.SetActive(hasCards);
 
@@ -76,7 +80,8 @@ namespace AnadaEterna.UI
             this.cardButton.onClick.AddListener(this.OnCardRowClicked);
             this.backButton.onClick.AddListener(this.OnBackClicked);
 
-            this.rowsPanel.SetActive(true);
+            //Without rewards the rows panel is hidden, so it leaves no gap in the box
+            this.rowsPanel.SetActive(hasGold || hasCards);
             this.choicePanel.SetActive(false);
         }
 
@@ -113,7 +118,7 @@ namespace AnadaEterna.UI
                 return;
             }
             this.goldClaimed = true;
-            this.goldRow.SetActive(false);
+            this.SetRowState(this.goldButton, this.goldGroup, this.goldHint, true, ClaimLabelKey);
             GoldClaimed?.Invoke(this.reward.Gold);
             StateChanged?.Invoke();
         }
@@ -141,6 +146,8 @@ namespace AnadaEterna.UI
             }
             this.rowsPanel.SetActive(false);
             this.choicePanel.SetActive(true);
+            //The result box hides while the cards are shown
+            StateChanged?.Invoke();
         }
 
         private void OnOfferClicked(CardInstance instance)
@@ -151,7 +158,7 @@ namespace AnadaEterna.UI
             }
             this.cardClaimed = true;
             this.CloseChoice();
-            this.cardRow.SetActive(false);
+            this.SetRowState(this.cardButton, this.cardGroup, this.cardHint, true, ChooseLabelKey);
             CardClaimed?.Invoke(instance.Data);
             StateChanged?.Invoke();
         }
@@ -159,6 +166,15 @@ namespace AnadaEterna.UI
         private void OnBackClicked()
         {
             this.CloseChoice();
+            StateChanged?.Invoke();
+        }
+
+        private void SetRowState(Button button, CanvasGroup group, TMP_Text hint, bool claimed, string actionKey)
+        {
+            button.interactable = !claimed;
+            group.alpha = claimed ? this.claimedAlpha : 1f;
+            hint.text = TextTable.Get(claimed ? ClaimedLabelKey : actionKey);
+            hint.color = claimed ? this.claimedColor : this.actionColor;
         }
 
         //Closes the choice panel and goes back to the rows

@@ -61,5 +61,10 @@ namespace AnadaEterna.Core
                 list[j] = temp;
             }
         }
+        //Returns a double in [0, 1) from the 53 high bits
+        public double NextDouble()
+        {
+            return (NextUInt64() >> 11) * (1.0 / (1UL << 53));
+        }
     }
 }

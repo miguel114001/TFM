@@ -13,12 +13,14 @@ namespace AnadaEterna.Cards
         [SerializeField, Min(0)] private int cardCost;
         [SerializeField] private Sprite cardImage;
         [SerializeField] private List<EffectEntry> effectEntries = new List<EffectEntry>();
+        [SerializeField] private bool isCursed;
 
         public string CardName => this.cardName;
         public string CardDescription => this.cardDescription;
         public int CardCost => this.cardCost;
         public Sprite CardImage => this.cardImage;
         public IReadOnlyList<EffectEntry> EffectEntries => this.effectEntries;
+        public bool IsCursed => this.isCursed;
         
         public bool RequiresSelection
         {

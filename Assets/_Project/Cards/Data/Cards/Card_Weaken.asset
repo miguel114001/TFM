@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9e264d2c7ae407418049ef2d0f27215, type: 3}
+  m_Name: Card_Weaken
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Cards.CardData
+  cardName: card.weaken.name
+  cardDescription: card.weaken.description
+  cardCost: 1
+  cardImage: {fileID: 21300000, guid: 2aa987b010144a044a21eff9bbd04f4d, type: 3}
+  effectEntries:
+  - effect: {fileID: 11400000, guid: 51ee8c340e0375b49b1f8e7777d2535d, type: 2}
+    amount: 2
+    target: 2
+  isCursed: 0

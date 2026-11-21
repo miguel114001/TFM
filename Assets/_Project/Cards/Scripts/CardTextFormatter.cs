@@ -8,6 +8,8 @@ namespace AnadaEterna.Cards
     public static class CardTextFormatter
     {
         private static readonly Regex PlaceholderPattern = new Regex(@"\{(\w+)\}");
+        private static readonly string DecreasedColor = "#E05050";
+        private static readonly string IncreasedColor = "#50C050";
 
         public static string GetName(CardData card)
         {
@@ -39,7 +41,7 @@ namespace AnadaEterna.Cards
                 return string.Empty;
             }
 
-            return BuildDescription(card, card.EffectEntries);
+            return BuildDescription(card, card.EffectEntries, null, null);
         }
 
         public static string GetDescription(CardInstance card)
@@ -50,7 +52,16 @@ namespace AnadaEterna.Cards
                 return string.Empty;
             }
 
-            return BuildDescription(card.Data, card.EffectEntries);
+            return BuildDescription(card.Data, card.EffectEntries, null, null);
+        }
+        public static string GetDescription(CardInstance card, ICharacter source, ICharacter selectedTarget)
+        {
+            if (card == null)
+            {
+                Debug.LogWarning("CardInstance is null.");
+                return string.Empty;
+            }
+            return BuildDescription(card.Data, card.EffectEntries, source, selectedTarget);
         }
 
         private static string BuildName(CardData card)
@@ -58,7 +69,7 @@ namespace AnadaEterna.Cards
             return TextTable.Get(card.CardName);
         }
 
-        private static string BuildDescription(CardData card, IReadOnlyList<EffectEntry> entries)
+        private static string BuildDescription(CardData card, IReadOnlyList<EffectEntry> entries, ICharacter source, ICharacter selectedTarget)
         {
             string descriptionTemplate = TextTable.Get(card.CardDescription);
 
@@ -75,7 +86,10 @@ namespace AnadaEterna.Cards
                     continue; // Skip entries with null or empty PlaceholderName
                 }
 
-                descriptionTemplate = descriptionTemplate.Replace("{" + entry.Effect.PlaceholderName + "}", entry.Amount.ToString());
+                ICharacter entryTarget = entry.Target == EffectTarget.SelectedEnemy ? selectedTarget : null;
+                int effectiveAmount = entry.Effect.GetEffectiveAmount(entry.Amount, source, entryTarget);
+
+                descriptionTemplate = descriptionTemplate.Replace("{" + entry.Effect.PlaceholderName + "}", FormatAmount(entry.Amount, effectiveAmount));
             }
 
             var matches = PlaceholderPattern.Matches(descriptionTemplate);
@@ -86,6 +100,22 @@ namespace AnadaEterna.Cards
             }
 
             return descriptionTemplate;
+        }
+
+        private static string FormatAmount(int baseAmount, int effectiveAmount)
+        {
+            if (effectiveAmount > baseAmount)
+            {
+                return $"<color={IncreasedColor}>{effectiveAmount}</color>";
+            }
+            else if (effectiveAmount < baseAmount)
+            {
+                return $"<color={DecreasedColor}>{effectiveAmount}</color>";
+            }
+            else
+            {
+                return effectiveAmount.ToString();
+            }
         }
     }
 }

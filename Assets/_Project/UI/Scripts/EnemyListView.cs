@@ -9,8 +9,12 @@ namespace AnadaEterna.UI
     {
         [SerializeField] private EnemyView enemyViewPrefab;
         [SerializeField] private Transform container;
+        [SerializeField] private TooltipView tooltipView;
         private List<EnemyView> enemyViewList = new List<EnemyView>();
+        private CombatEnemy hoveredEnemy;
+        public CombatEnemy HoveredEnemy => this.hoveredEnemy;
 
+        public event Action<CombatEnemy> HoveredEnemyChanged;
         public event Action<CombatEnemy> EnemyClicked;
 
         public override void Bind(CombatController controller)
@@ -26,7 +30,8 @@ namespace AnadaEterna.UI
                 EnemyView view = Instantiate(this.enemyViewPrefab, this.container);
                 this.enemyViewList.Add(view);
                 view.Clicked += this.OnEnemyViewClicked;
-                view.Bind(enemy);
+                view.HoverChanged += this.OnEnemyViewHoverChanged;
+                view.Bind(enemy,controller.PlayerCharacter, this.tooltipView);
             }
         }
 
@@ -39,9 +44,11 @@ namespace AnadaEterna.UI
                     continue;
                 }
                 view.Clicked -= this.OnEnemyViewClicked;
+                view.HoverChanged -= this.OnEnemyViewHoverChanged;
                 view.Unbind();
                 Destroy(view.gameObject);
             }
+            this.hoveredEnemy = null;
             this.enemyViewList.Clear();
         }
 
@@ -72,6 +79,22 @@ namespace AnadaEterna.UI
                 }
                 view.SetTargeting(value);
             }
+        }
+        private void OnEnemyViewHoverChanged(CombatEnemy enemy, bool hovered)
+        {
+            if (hovered)
+            {
+                this.hoveredEnemy = enemy;
+            }
+            else if (this.hoveredEnemy == enemy)
+            {
+                this.hoveredEnemy = null;
+            }
+            else
+            {
+                return;
+            }
+            HoveredEnemyChanged?.Invoke(this.hoveredEnemy);
         }
     }
 }

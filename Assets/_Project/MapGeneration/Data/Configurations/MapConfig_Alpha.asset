@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7a85825af1445945aa2d06d7b8de2d0, type: 3}
+  m_Name: MapConfig_Alpha
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.MapGeneration.MapConfigData
+  floorCount: 8
+  columnCount: 5
+  pathCount: 4
+  firstFloorType: {fileID: 11400000, guid: 9b6065e1426a8034a97bf4bb8145de32, type: 2}
+  preBossFloorType: {fileID: 11400000, guid: fad82956b1d08924991fe6618a9e47f4, type: 2}
+  bossType: {fileID: 11400000, guid: 4729e62b7ac5329428055e384949ed02, type: 2}
+  fallbackType: {fileID: 11400000, guid: 9b6065e1426a8034a97bf4bb8145de32, type: 2}
+  randomTypes:
+  - type: {fileID: 11400000, guid: 9b6065e1426a8034a97bf4bb8145de32, type: 2}
+    weight: 60
+    minFloor: 0
+  - type: {fileID: 11400000, guid: 4be20edc5859c77469d5d13237ed09e5, type: 2}
+    weight: 0
+    minFloor: 0
+  - type: {fileID: 11400000, guid: 36c3e263043ce4a4cbda7690db62d814, type: 2}
+    weight: 20
+    minFloor: 2
+  - type: {fileID: 11400000, guid: fad82956b1d08924991fe6618a9e47f4, type: 2}
+    weight: 20
+    minFloor: 2
+  - type: {fileID: 11400000, guid: e3052eb0b9cd13b489f1de402acc87dd, type: 2}
+    weight: 0
+    minFloor: 2

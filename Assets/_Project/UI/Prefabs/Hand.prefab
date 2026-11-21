@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 42, y: -358}
-  m_SizeDelta: {x: 1200, y: 350}
+  m_SizeDelta: {x: 1400, y: 350}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8599734575629931890
 MonoBehaviour:
@@ -51,6 +51,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.UI.HandView
   cardViewPrefab: {fileID: 1787206563415816541, guid: 6fff6b9a81bf47243a270d1555d98dc5, type: 3}
   container: {fileID: 2601295915670005912}
+  layout: {fileID: 1596311878090816710}
+  preferredSpacing: 16
 --- !u!114 &1596311878090816710
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69,9 +71,9 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
+  m_Spacing: 16
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa792153fbff965488192f8d93518444, type: 3}
+  m_Name: CardPool_Alpha
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Cards.CardPoolData
+  poolCards:
+  - {fileID: 11400000, guid: 887eeb62c17386f4c92b0f228dbf474f, type: 2}
+  - {fileID: 11400000, guid: 1bce06c7b94e7b64cafede6e96aba4f4, type: 2}
+  - {fileID: 11400000, guid: 24c4a41bb6112a4448882d93cde357b4, type: 2}
+  - {fileID: 11400000, guid: 3152ac926421d804b860b8dfee3d0738, type: 2}
+  - {fileID: 11400000, guid: f8dfa5542dc22e74db5eaa7e7649c8e3, type: 2}
+  - {fileID: 11400000, guid: 082cc7cd154cbc64092d6b8a2440d8ee, type: 2}
+  - {fileID: 11400000, guid: 25b2844699a51db4a9e33e550d93e16c, type: 2}
+  - {fileID: 11400000, guid: b151aa248c6c3f94ab997bf7ef3db7b7, type: 2}
+  - {fileID: 11400000, guid: 48446d600e28fd14a95012176ec603d3, type: 2}
+  - {fileID: 11400000, guid: d7f9ead285723634c8f764afdcee1441, type: 2}
