@@ -155,7 +155,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.UI.CombatSceneController
   screen: {fileID: 614083446}
   resultView: {fileID: 1782302432}
-  logAIDecisions: 1
+  logAIDecisions: 0
 --- !u!4 &348455231
 Transform:
   m_ObjectHideFlags: 0
@@ -415,7 +415,7 @@ MonoBehaviour:
   runSeedValue: 11
   combatIndex: 0
   useUtilityAI: 1
-  logAIDecisions: 1
+  logAIDecisions: 0
   combatKind: 0
 --- !u!4 &782169714
 Transform:
@@ -1789,11 +1789,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8995623692657483420, guid: 7da559901a3a1134ca5c5be4207fb4f4, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -880
+      value: -855
       objectReference: {fileID: 0}
     - target: {fileID: 8995623692657483420, guid: 7da559901a3a1134ca5c5be4207fb4f4, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -127
+      value: -245
       objectReference: {fileID: 0}
     - target: {fileID: 8995623692657483420, guid: 7da559901a3a1134ca5c5be4207fb4f4, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

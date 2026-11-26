@@ -5,7 +5,7 @@ using AnadaEterna.Core;
 using AnadaEterna.UI;
 using UnityEngine;
 
-namespace AnadaEterna
+namespace AnadaEterna.UI
 {
     public class StatusRowView : MonoBehaviour
     {

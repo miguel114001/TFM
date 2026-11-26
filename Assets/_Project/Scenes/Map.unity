@@ -861,7 +861,7 @@ MonoBehaviour:
   messageView: {fileID: 596162644}
   endView: {fileID: 637392864}
   hud: {fileID: 2027346371}
-  debugSeed: 11
+  debugSeed: 0
 --- !u!4 &2017171321
 Transform:
   m_ObjectHideFlags: 0
