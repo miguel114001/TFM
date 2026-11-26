@@ -19,5 +19,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 20fff4856964262409656438c4f41a44, type: 2}
   behaviour: {fileID: 11400000, guid: 6c6904e549e979646b81681ad55e649f, type: 2}
   enemyNameKey: enemy.eliteHexer.name
-  enemySprite: {fileID: 21300000, guid: 21848ac721d68914f8b0fb0c4b2b77dc, type: 3}
+  enemySprite: {fileID: 21300000, guid: e6a039f99543df244b7a98a3096cd2e3, type: 3}
   goldReward: 25
