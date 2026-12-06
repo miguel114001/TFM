@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using AnadaEterna.Cards;
 using AnadaEterna.Combat;
 using AnadaEterna.Core;
+using AnadaEterna.Run;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,7 @@ namespace AnadaEterna.UI
         private const string ChooseLabelKey = "ui.reward.choose.label";
         private const string ClaimedLabelKey = "ui.reward.claimed.label";
         private const string ChooseCardSubtitleKey = "ui.reward.choosecard.subtitle";
+        private const string RelicLabelKey = "ui.reward.relic.label";
         [SerializeField] private GameObject goldRow;
         [SerializeField] private Button goldButton;
         [SerializeField] private TMP_Text goldLabel;
@@ -40,23 +42,46 @@ namespace AnadaEterna.UI
         [SerializeField, Range(0, 1)] private float claimedAlpha = 0.45f;
         [SerializeField] private Color actionColor = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
         [SerializeField] private Color claimedColor = new Color32(0xC8, 0xC8, 0xD0, 0xFF);
+        [SerializeField] private GameObject relicRow;
+        [SerializeField] private Button relicButton;
+        [SerializeField] private Image relicIcon;
+        [SerializeField] private TMP_Text relicLabel;
+        [SerializeField] private TMP_Text relicDescription;
+        [SerializeField] private TMP_Text relicHint;
+        [SerializeField] private CanvasGroup relicGroup;
         private CombatReward reward;
         private bool goldClaimed;
         private bool cardClaimed;
         private readonly List<CardView> choiceViews = new List<CardView>();
+        private RelicData relic;
+        private bool relicClaimed;
 
         public event Action<int> GoldClaimed;
         public event Action<CardData> CardClaimed;
         public event Action StateChanged;
+        public event Action<RelicData> RelicClaimed;
 
         public bool IsChoosingCard => this.choicePanel != null && this.choicePanel.activeSelf;
 
-        public void Show(CombatReward reward)
+        public void Show(CombatReward reward, RelicData relic = null)
         {
-            this.Hide();
+            Hide();
             this.reward = reward;
             this.goldClaimed = false;
             this.cardClaimed = false;
+            this.relic = relic;
+            this.relicClaimed = false;
+            bool hasRelic = relic != null;
+            if (hasRelic)
+            {
+                this.relicIcon.sprite = relic.Icon;
+                this.relicIcon.enabled = relic.Icon != null;
+                this.relicLabel.text = $"{TextTable.Get(RelicLabelKey)}: {RelicTextFormatter.GetName(relic)}";
+                this.relicDescription.text = RelicTextFormatter.GetDescription(relic);
+            }
+            SetRowState(this.relicButton, this.relicGroup, this.relicHint, false, ClaimLabelKey);
+            this.relicRow.SetActive(hasRelic);
+            this.relicButton.onClick.AddListener(OnRelicClicked);
 
             bool hasGold = reward != null && reward.Gold > 0;
             bool hasCards = reward != null && reward.CardChoices.Count > 0;
@@ -70,18 +95,17 @@ namespace AnadaEterna.UI
             this.choiceSubtitleText.text = TextTable.Get(ChooseCardSubtitleKey);
             this.backLabel.text = TextTable.Get(BackLabelKey);
 
-            //Both rows start unclaimed
-            this.SetRowState(this.goldButton, this.goldGroup, this.goldHint, false, ClaimLabelKey);
-            this.SetRowState(this.cardButton, this.cardGroup, this.cardHint, false, ChooseLabelKey);
+            SetRowState(this.goldButton, this.goldGroup, this.goldHint, false, ClaimLabelKey);
+            SetRowState(this.cardButton, this.cardGroup, this.cardHint, false, ChooseLabelKey);
             this.goldRow.SetActive(hasGold);
             this.cardRow.SetActive(hasCards);
 
-            this.goldButton.onClick.AddListener(this.OnGoldClicked);
-            this.cardButton.onClick.AddListener(this.OnCardRowClicked);
-            this.backButton.onClick.AddListener(this.OnBackClicked);
+            this.goldButton.onClick.AddListener(OnGoldClicked);
+            this.cardButton.onClick.AddListener(OnCardRowClicked);
+            this.backButton.onClick.AddListener(OnBackClicked);
 
             //Without rewards the rows panel is hidden, so it leaves no gap in the box
-            this.rowsPanel.SetActive(hasGold || hasCards);
+            this.rowsPanel.SetActive(hasGold || hasCards || hasRelic);
             this.choicePanel.SetActive(false);
         }
 
@@ -89,17 +113,21 @@ namespace AnadaEterna.UI
         {
             if (this.goldButton != null)
             {
-                this.goldButton.onClick.RemoveListener(this.OnGoldClicked);
+                this.goldButton.onClick.RemoveListener(OnGoldClicked);
             }
             if (this.cardButton != null)
             {
-                this.cardButton.onClick.RemoveListener(this.OnCardRowClicked);
+                this.cardButton.onClick.RemoveListener(OnCardRowClicked);
+            }
+            if(this.relicButton != null)
+            {
+                this.relicButton.onClick.RemoveListener(OnRelicClicked);
             }
             if (this.backButton != null)
             {
-                this.backButton.onClick.RemoveListener(this.OnBackClicked);
+                this.backButton.onClick.RemoveListener(OnBackClicked);
             }
-            this.DestroyChoiceViews();
+            DestroyChoiceViews();
             if (this.rowsPanel != null)
             {
                 this.rowsPanel.SetActive(false);
@@ -109,6 +137,7 @@ namespace AnadaEterna.UI
                 this.choicePanel.SetActive(false);
             }
             this.reward = null;
+            this.relic = null;
         }
 
         private void OnGoldClicked()
@@ -180,7 +209,7 @@ namespace AnadaEterna.UI
         //Closes the choice panel and goes back to the rows
         private void CloseChoice()
         {
-            this.DestroyChoiceViews();
+            DestroyChoiceViews();
             this.choicePanel.SetActive(false);
             this.rowsPanel.SetActive(true);
         }
@@ -201,7 +230,18 @@ namespace AnadaEterna.UI
 
         private void OnDisable()
         {
-            this.Hide();
+            Hide();
+        }
+        private void OnRelicClicked()
+        {
+            if(this.relic == null || this.relicClaimed)
+            {
+                return;
+            }
+            this.relicClaimed = true;
+            SetRowState(this.relicButton, this.relicGroup, this.relicHint, true, ClaimLabelKey);
+            RelicClaimed?.Invoke(this.relic);
+            StateChanged?.Invoke();
         }
     }
 }

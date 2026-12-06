@@ -19,4 +19,4 @@ MonoBehaviour:
   behaviour: {fileID: 11400000, guid: 7faa6badab8155e4c99b2846651cd9b4, type: 2}
   enemyNameKey: enemy.eliteDesperate.name
   enemySprite: {fileID: 21300000, guid: a1c926c0ea5ee5d42abd0e24ee37efa1, type: 3}
-  goldReward: 25
+  goldReward: 30

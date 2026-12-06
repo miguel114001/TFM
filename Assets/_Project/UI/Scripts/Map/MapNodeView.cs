@@ -18,6 +18,8 @@ namespace AnadaEterna.UI
         [SerializeField] private Color currentColor = new Color(0.40f, 0.75f, 1f, 1f);
         [SerializeField] private Color visitedColor = new Color(0.45f, 0.45f, 0.45f, 1f);
         [SerializeField] private Color lockedColor = Color.white;
+        [SerializeField] private Color hiddenColor = new Color(0.55f, 0.52f, 0.49f, 1f);
+        private bool typeVisible = true;
 
         private MapNode node;
 
@@ -37,14 +39,13 @@ namespace AnadaEterna.UI
             }
         }
 
-        public void Bind(MapNode node, bool showType)
+        public void Bind(MapNode node)
         {
             if (node == null)
             {
                 throw new ArgumentNullException(nameof(node));
             }
             this.node = node;
-            this.label.text = showType ? TextTable.Get(node.Type.KeyName) : UnknownLabel;
         }
 
         public void SetState(MapNodeState state)
@@ -55,6 +56,10 @@ namespace AnadaEterna.UI
 
         private Color GetColor(MapNodeState state)
         {
+            if(state == MapNodeState.Locked && !this.typeVisible)
+            {
+                return this.hiddenColor;
+            }
             switch (state)
             {
                 case MapNodeState.Available:
@@ -78,6 +83,11 @@ namespace AnadaEterna.UI
                 return;
             }
             this.Clicked?.Invoke(this.node);
+        }
+        public void SetTypeVisible(bool visible)
+        {
+            this.typeVisible = visible;
+            this.label.text = visible ? TextTable.Get(node.Type.KeyName) : UnknownLabel;
         }
     }
 }

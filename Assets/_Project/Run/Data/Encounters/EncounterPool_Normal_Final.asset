@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8094f657738d4f64d9dacb9c8e860b6d, type: 3}
+  m_Name: EncounterPool_Normal_Final
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Run.EncounterPoolData
+  encounters:
+  - {fileID: 11400000, guid: eac29a7c7d2d354419e9099ccbd04585, type: 2}
+  - {fileID: 11400000, guid: 0f56602bdcd2ee947a1fb82f2a7239ed, type: 2}
+  - {fileID: 11400000, guid: fea5c2cc6e214d64485d3639c6b6eae2, type: 2}
+  - {fileID: 11400000, guid: 0ce03c530a20cd94ebd75ae3ccff69b3, type: 2}
+  - {fileID: 11400000, guid: 78393ebb64e22124d9e5b119761989aa, type: 2}

@@ -10,6 +10,7 @@ namespace AnadaEterna.UI
     {
         private const string Separator = " · ";
         [SerializeField] private TMP_Text label;
+        [SerializeField] private RelicBarView relicBar;
         public void Show(RunState state)
         {
             if(state == null)
@@ -20,6 +21,10 @@ namespace AnadaEterna.UI
             string gold = $"{TextTable.Get("ui.run.gold")} {state.Gold}";
             string seed = $"{TextTable.Get("ui.run.seed")} {state.Seed.Value}";
             this.label.text = string.Join(Separator, health, gold, seed);
+            if(this.relicBar != null)
+            {
+                this.relicBar.Show(state.Relics);
+            }
         }
 
     }

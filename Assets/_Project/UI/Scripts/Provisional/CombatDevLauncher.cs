@@ -19,6 +19,8 @@ namespace AnadaEterna.UI
         [SerializeField] private bool useUtilityAI = true;
         [SerializeField] private bool logAIDecisions = false;
         [SerializeField] private CombatKind combatKind = CombatKind.Normal;
+        [SerializeField] private List<RelicData> relics = new List<RelicData>();
+        [SerializeField] private RelicData relicReward;
 
         void Start()
         {
@@ -55,9 +57,22 @@ namespace AnadaEterna.UI
                     return;
                 }
             }
+            if(this.relics == null)
+            {
+                Debug.LogWarning("CombatDevLauncher: relic list is not assigned.", this);
+                return;
+            }
+            for(int i = 0; i < this.relics.Count; i++)
+            {
+                if(this.relics[i] == null)
+                {
+                    Debug.LogWarning($"CombatDevLauncher: relic list has an empty slot at index {i}.", this);
+                    return;
+                }
+            }
 
             RunSeed seed = ResolveSeed();
-            CombatRequest request = CombatRequest.ForNewCharacter(this.playerData, this.enemyDataList, seed, this.combatIndex, this.combatKind);
+            CombatRequest request = CombatRequest.ForNewCharacter(this.playerData, this.enemyDataList, seed, this.combatIndex, this.combatKind, this.relics);
             CombatController controller = null;
             if (this.useUtilityAI)
             {
@@ -78,8 +93,10 @@ namespace AnadaEterna.UI
             {
                 this.resultView.SetRewardSource(new StandardCombatRewardSource(seed, this.combatIndex));
             }
+            this.resultView.SetRelicReward(this.combatKind == CombatKind.Boss ? null : this.relicReward);
             this.resultView.GoldClaimed += this.OnGoldClaimed;
             this.resultView.CardClaimed += this.OnCardClaimed;
+            this.resultView.RelicClaimed += OnRelicClaimed;
             this.resultView.ContinueRequested += this.OnContinueRequested;
             this.screen.Begin(controller);
             Debug.Log($"Combat started: phase {controller.Phase}, turn {controller.TurnNumber}");
@@ -95,6 +112,11 @@ namespace AnadaEterna.UI
             Debug.Log($"Card claimed: {card.name}");
         }
 
+        private void OnRelicClaimed(RelicData relic)
+        {
+            Debug.Log($"Relic claimed: {relic.name}");
+        }
+
         private void OnContinueRequested(CombatResult result)
         {
             Debug.Log($"Continue requested: {result}");
@@ -106,6 +128,7 @@ namespace AnadaEterna.UI
             {
                 this.resultView.GoldClaimed -= this.OnGoldClaimed;
                 this.resultView.CardClaimed -= this.OnCardClaimed;
+                this.resultView.RelicClaimed -= OnRelicClaimed;
                 this.resultView.ContinueRequested -= this.OnContinueRequested;
             }
         }

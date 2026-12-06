@@ -16,6 +16,7 @@ namespace AnadaEterna.UI
         private int goldClaimed;
         private CardData cardClaimed;
         private bool subscribed;
+        private bool relicClaimed;
 
         private void Start()
         {
@@ -41,13 +42,15 @@ namespace AnadaEterna.UI
             else
             {
                 this.resultView.SetRewardSource(new StandardCombatRewardSource(this.request.Seed, this.request.CombatIndex));
+                this.resultView.SetRelicReward(state.PendingRelicReward);
             }
             this.resultView.GoldClaimed += OnGoldClaimed;
             this.resultView.CardClaimed += OnCardClaimed;
             this.resultView.ContinueRequested += OnContinueRequested;
+            this.resultView.RelicClaimed += OnRelicClaimed;
             this.subscribed = true;
             this.screen.Begin(this.controller);
-            Debug.Log($"Combat started from run: {this.request.Kind}, index {this.request.CombatIndex}, HP {this.request.CurrentHealth}/{this.request.MaxHealth}, {this.request.Deck.Count} cards", this);
+            Debug.Log($"Combat started from run: {this.request.Kind}, index {this.request.CombatIndex}, HP {this.request.CurrentHealth}/{this.request.MaxHealth}, {this.request.Deck.Count} cards, relic reward {state.PendingRelicReward?.name ?? "none"}", this);
         }
 
         private void OnGoldClaimed(int gold)
@@ -67,7 +70,7 @@ namespace AnadaEterna.UI
                 RunScenes.LoadMap();
                 return;
             }
-            var outcome = new CombatOutcome(result, this.controller.PlayerCharacter.CurrentHealth, this.goldClaimed, this.cardClaimed);
+            var outcome = new CombatOutcome(result, this.controller.PlayerCharacter.CurrentHealth, this.goldClaimed, this.cardClaimed, this.relicClaimed);
             state.ApplyCombatOutcome(outcome);
             if (state.IsOver)
             {
@@ -86,7 +89,12 @@ namespace AnadaEterna.UI
                 this.resultView.GoldClaimed -= OnGoldClaimed;
                 this.resultView.CardClaimed -= OnCardClaimed;
                 this.resultView.ContinueRequested -= OnContinueRequested;
+                this.resultView.RelicClaimed -= OnRelicClaimed;
             }
+        }
+        private void OnRelicClaimed(RelicData relic)
+        {
+            this.relicClaimed = true;
         }
     }
 }

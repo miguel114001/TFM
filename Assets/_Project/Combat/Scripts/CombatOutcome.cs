@@ -9,12 +9,14 @@ namespace AnadaEterna.Combat
         private readonly int finalHealth;
         private readonly int goldClaimed;
         private readonly CardData cardClaimed;
+        private readonly bool relicClaimed;
         public CombatResult Result => this.result;
         public int FinalHealth => this.finalHealth;
         public int GoldClaimed => this.goldClaimed;
         public CardData CardClaimed => this.cardClaimed;
+        public bool RelicClaimed => this.relicClaimed;
 
-        public CombatOutcome(CombatResult result, int finalHealth, int goldClaimed, CardData cardClaimed)
+        public CombatOutcome(CombatResult result, int finalHealth, int goldClaimed, CardData cardClaimed, bool relicClaimed = false)
         {
             //A finished combat always has a result
             if(result == CombatResult.None)
@@ -34,6 +36,7 @@ namespace AnadaEterna.Combat
             this.finalHealth = finalHealth;
             this.goldClaimed = goldClaimed;
             this.cardClaimed = cardClaimed;
+            this.relicClaimed = relicClaimed;
         }
     }
 }

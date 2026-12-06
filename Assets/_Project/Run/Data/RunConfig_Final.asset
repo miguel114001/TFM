@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e9f776cd93dfc8489cc7dfef84f2d11, type: 3}
+  m_Name: RunConfig_Final
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Run.RunConfigData
+  playerCharacter: {fileID: 11400000, guid: 32c1194543d8b744d89e038785b2b249, type: 2}
+  mapConfig: {fileID: 11400000, guid: fbf525f4c46d5324f8dafd7bef3b1d80, type: 2}
+  startingGold: 0
+  normalEncounters: {fileID: 11400000, guid: 3192cadc5c621894593d665225cc2418, type: 2}
+  eliteEncounters: {fileID: 11400000, guid: ace52bf80dcabc543af95be2f500455b, type: 2}
+  bossEncounters: {fileID: 11400000, guid: 340f244bbbd64b841bcd5e7c3042383f, type: 2}
+  restHealPercent: 30
+  sibylGoldCost: 25
+  sibylHealthCost: 6
+  minDeckSize: 5
+  shopCardCount: 4
+  shopCardPrice: 35
+  shopCursedCardPrice: 45
+  shopCardRemovalPrice: 50
+  eventPool: {fileID: 11400000, guid: a2312593e4a285547a50d4ef8daf3fc5, type: 2}
+  minMaxHealth: 10
+  relicPool: {fileID: 11400000, guid: 9096db05dd0017a4092058be91e1bc1b, type: 2}

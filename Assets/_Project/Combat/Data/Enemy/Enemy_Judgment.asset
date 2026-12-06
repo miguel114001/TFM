@@ -21,4 +21,4 @@ MonoBehaviour:
   behaviour: {fileID: 11400000, guid: 9efb87c13075dc341a6805b2b3815a76, type: 2}
   enemyNameKey: enemy.boss.name
   enemySprite: {fileID: 21300000, guid: 088efcca3e649914e9940fddf40e1a1a, type: 3}
-  goldReward: 50
+  goldReward: 55

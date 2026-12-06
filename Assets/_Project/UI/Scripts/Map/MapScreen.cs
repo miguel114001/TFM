@@ -18,14 +18,16 @@ namespace AnadaEterna.UI
         [SerializeField] private float floorSpacing = 110f;
         [SerializeField] private float padding = 80f;
         [SerializeField, Range(0.5f, 1.5f)] private float mapZoom = 1.5f;
+        [SerializeField, Range(0f, 1f)] private float focusViewportHeight = 0.5f;
 
         private readonly Dictionary<MapNode, MapNodeView> nodeViews = new Dictionary<MapNode, MapNodeView>();
         private readonly Dictionary<(MapNode from, MapNode to), MapConnectionView> connectionViews = new Dictionary<(MapNode from, MapNode to), MapConnectionView>();
         private MapProgress progress;
+        private Func<MapNode, bool> isTypeVisible;
 
         public event Action<MapNode> NodeChosen;
 
-        public void Show(MapProgress progress)
+        public void Show(MapProgress progress, Func<MapNode, bool> isTypeVisible = null)
         {
             if (progress == null)
             {
@@ -34,6 +36,7 @@ namespace AnadaEterna.UI
 
             Hide();
             this.progress = progress;
+            this.isTypeVisible = isTypeVisible;
             this.progress.Moved += this.OnMoved;
 
             MapGraph graph = progress.Graph;
@@ -57,7 +60,7 @@ namespace AnadaEterna.UI
             Refresh();
 
             Canvas.ForceUpdateCanvases();
-            this.scrollRect.verticalNormalizedPosition = 0f;
+            FocusOn(progress.Current);
         }
 
         public void Refresh()
@@ -69,7 +72,8 @@ namespace AnadaEterna.UI
 
             foreach (KeyValuePair<MapNode, MapNodeView> pair in this.nodeViews)
             {
-                pair.Value.SetState(this.GetState(pair.Key));
+                pair.Value.SetTypeVisible(IsTypeVisible(pair.Key));
+                pair.Value.SetState(GetState(pair.Key));
             }
 
             foreach (MapConnectionView connection in this.connectionViews.Values)
@@ -114,6 +118,7 @@ namespace AnadaEterna.UI
             this.connectionViews.Clear();
 
             this.progress = null;
+            this.isTypeVisible = null;
         }
 
         private void OnDisable()
@@ -127,7 +132,7 @@ namespace AnadaEterna.UI
 
         private bool IsTypeVisible(MapNode node)
         {
-            return true;
+            return this.isTypeVisible == null || this.isTypeVisible(node);
         }
 
         private void CreateNodeView(MapNode node, MapGraph graph)
@@ -135,10 +140,10 @@ namespace AnadaEterna.UI
             MapNodeView view = Instantiate(this.nodePrefab, this.nodesRoot);
             RectTransform rect = (RectTransform)view.transform;
             SetBottomCenterAnchor(rect);
-            rect.anchoredPosition = this.GetNodePosition(node, graph);
+            rect.anchoredPosition = GetNodePosition(node, graph);
 
-            view.Bind(node, this.IsTypeVisible(node));
-            view.Clicked += this.OnNodeClicked;
+            view.Bind(node);
+            view.Clicked += OnNodeClicked;
             this.nodeViews.Add(node, view);
         }
 
@@ -212,6 +217,27 @@ namespace AnadaEterna.UI
             {
                 this.content.localScale = new Vector3(this.mapZoom, this.mapZoom, 1f);
             }
+        }
+        private void FocusOn(MapNode node)
+        {
+            this.scrollRect.StopMovement();
+            if(node == null)
+            {
+                this.scrollRect.verticalNormalizedPosition = 0f;
+                return;
+            }
+            float zoom = this.content.localScale.y;
+            float contentHeight = this.content.rect.height * zoom;
+            float viewportHeight = this.scrollRect.viewport.rect.height;
+            float scrollable = contentHeight - viewportHeight;
+            if(scrollable <= 0f)
+            {
+                this.scrollRect.verticalNormalizedPosition = 0f;
+                return;
+            }
+            float nodeY = GetNodePosition(node, this.progress.Graph).y * zoom;
+            float viewportBottom = nodeY - viewportHeight * this.focusViewportHeight;
+            this.scrollRect.verticalNormalizedPosition = Mathf.Clamp01(viewportBottom / scrollable);
         }
     }
 }

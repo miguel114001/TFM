@@ -43,7 +43,7 @@ namespace AnadaEterna.Combat
             }
             CombatDeck combatDeck = new CombatDeck(deck, request.Seed.CreateStream(shuffleStreamContext, request.CombatIndex));
             RandomStream combatStream = request.Seed.CreateStream(combatStreamContext, request.CombatIndex);
-            return new CombatController(request.Player, playerCharacter, enemies, combatDeck, combatStream, enemyActionSource);
+            return new CombatController(request.Player, playerCharacter, enemies, combatDeck, combatStream, enemyActionSource, request.Relics);
         }
     }
 }

@@ -62,3 +62,43 @@ Imatges
                                   falçó. Pàg. 34.
     Eternal Ride                  Conversió de sant Pau: genet
                                   sota el foc. Pàg. 61.
+    Quick Jab                     Vida de sant Tomàs apòstol:
+                                  soldat que el travessa amb la
+                                  llança. Pàg. 23.
+    Brace                         Vida de sant Macià: el sant
+                                  dret amb la llança. Pàg. 82.
+    Mark of Judgment              Vida de sant Eustaqui: gos de
+                                  caça. Pàg. 218.
+    Frailty                       Mort de santa Paula: llit de
+                                  mort amb monges. Pàg. 64.
+    Bulwark Stance                Vida de santa Marta: la santa
+                                  ferma davant el drac. Pàg. 157.
+    Prayer                        Vida de santa Marina: la santa
+                                  agenollada, pregant. Pàg. 151.
+    Cleave                        Onze mil verges: soldats amb
+                                  les armes alçades. Pàg. 244.
+    Rending Blow                  Vida de sant Esteve papa:
+                                  soldat que el fereix amb
+                                  l'espasa. Pàg. 172.
+    Drain Life                    Vida de santa Margarida: el
+                                  drac. Pàg. 153.
+    Last Stand                    Exaltació de la Creu:
+                                  muralles i torres d'una
+                                  ciutat. Pàg. 214.
+    Damned Fury                   Vida de sant Adrià: botxins
+                                  amb el martell alçat.
+                                  Pàg. 211.
+    Pact of Ashes                 Vida de sant Llorenç: el sant
+                                  a la graella i el botxí.
+                                  Pàg. 181.
+    Wail of the Damned            Vida de santa Cristina: la
+                                  santa turmentada. Pàg. 159.
+
+  Esdeveniments
+    El pacte                      Vida de sant Apol·linar: el
+                                  bisbe entre dos dimonis amb
+                                  banyes. Pàg. 159.
+    L'abadessa                    Vida de santa Taïs: la santa
+                                  a la porta d'un edifici
+                                  emmurallat. Pàg. 282.
+

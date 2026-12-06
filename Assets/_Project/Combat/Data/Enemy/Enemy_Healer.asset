@@ -20,4 +20,4 @@ MonoBehaviour:
   behaviour: {fileID: 11400000, guid: 178618ce1fb5c8b44bcfd1abeb9e3a18, type: 2}
   enemyNameKey: enemy.healer.name
   enemySprite: {fileID: 21300000, guid: be641b7e91c634847af3b21801340b56, type: 3}
-  goldReward: 10
+  goldReward: 15

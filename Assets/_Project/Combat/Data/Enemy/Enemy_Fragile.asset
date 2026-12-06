@@ -15,6 +15,7 @@ MonoBehaviour:
   maxHealth: 1
   actions:
   - {fileID: 11400000, guid: 400dcff39b9499543b9df3578d30c4ec, type: 2}
+  behaviour: {fileID: 0}
   enemyNameKey: enemy.test.name
   enemySprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
-  goldReward: 40
+  goldReward: 45

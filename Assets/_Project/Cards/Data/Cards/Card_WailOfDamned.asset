@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9e264d2c7ae407418049ef2d0f27215, type: 3}
+  m_Name: Card_WailOfDamned
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Cards.CardData
+  cardName: card.wailOfTheDamned.name
+  cardDescription: card.wailOfTheDamned.description
+  cardCost: 1
+  cardImage: {fileID: 21300000, guid: 177eb21ba067c7a47a1595cedec4e95c, type: 3}
+  effectEntries:
+  - effect: {fileID: 11400000, guid: 51ee8c340e0375b49b1f8e7777d2535d, type: 2}
+    amount: 2
+    target: 3
+  - effect: {fileID: 11400000, guid: e178920249d22c54a9aeabbfe3781ab6, type: 2}
+    amount: 2
+    target: 3
+  - effect: {fileID: 11400000, guid: 254bccda71080a847a20e93240e55c9e, type: 2}
+    amount: 4
+    target: 1
+  isCursed: 1

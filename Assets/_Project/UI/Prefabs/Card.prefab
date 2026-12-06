@@ -880,6 +880,7 @@ GameObject:
   - component: {fileID: 1787206563415816541}
   - component: {fileID: 9182425358818252747}
   - component: {fileID: 2654510672401430794}
+  - component: {fileID: 4243732347687956198}
   m_Layer: 5
   m_Name: Card
   m_TagString: Untagged
@@ -976,6 +977,8 @@ MonoBehaviour:
   rule: {fileID: 4658917842329829309}
   filetColor: {r: 0.12156863, g: 0.101960786, b: 0.09019608, a: 1}
   cursedFiletColor: {r: 0.5568628, g: 0.12156863, b: 0.12156863, a: 1}
+  canvasGroup: {fileID: 4243732347687956198}
+  disabledAlpha: 0.45
 --- !u!223 &9182425358818252747
 Canvas:
   m_ObjectHideFlags: 0
@@ -1016,6 +1019,18 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!225 &4243732347687956198
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4833807404763373640}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5750619174339894360
 GameObject:
   m_ObjectHideFlags: 0
