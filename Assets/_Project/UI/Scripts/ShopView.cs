@@ -114,7 +114,7 @@ namespace AnadaEterna.UI
                 throw new InvalidOperationException("There is no open shop.");
             }
 
-            this.goldText.text = $"{TextTable.Get(GoldKey)} {state.Gold}";
+            this.goldText.text = $"{state.Gold}";
 
             for (int i = 0; i < this.slots.Count; i++)
             {

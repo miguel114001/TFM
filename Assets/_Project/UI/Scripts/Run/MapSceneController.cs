@@ -37,6 +37,7 @@ namespace AnadaEterna.UI
             this.shopView.LeaveRequested += OnShopLeaveRequested;
             this.eventView.OptionChosen += OnEventOptionChosen;
             this.eventView.ContinueRequested += OnEventContinueRequested;
+            this.endView.MainMenuRequested += OnMainMenuRequested;
         }
         private void OnDisable()
         {
@@ -47,6 +48,7 @@ namespace AnadaEterna.UI
             if (this.endView != null) 
             { 
                 this.endView.NewRunRequested -= OnNewRunRequested; 
+                this.endView.MainMenuRequested -= OnMainMenuRequested;
             }
             if (this.sibylView != null) 
             { 
@@ -288,6 +290,11 @@ namespace AnadaEterna.UI
             state.CloseEvent();
             this.eventView.Hide();
             RefreshRunViews(state);
+        }
+        private void OnMainMenuRequested()
+        {
+            RunSession.End();
+            RunScenes.LoadMenu();
         }
     }
 }

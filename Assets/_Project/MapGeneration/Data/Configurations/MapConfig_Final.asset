@@ -26,7 +26,7 @@ MonoBehaviour:
     weight: 50
     minFloor: 0
   - type: {fileID: 11400000, guid: 36c3e263043ce4a4cbda7690db62d814, type: 2}
-    weight: 50
+    weight: 15
     minFloor: 3
   - type: {fileID: 11400000, guid: fad82956b1d08924991fe6618a9e47f4, type: 2}
     weight: 12

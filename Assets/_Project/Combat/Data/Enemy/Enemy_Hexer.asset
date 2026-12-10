@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 998b684d7e87ab040a09ec7eb3ca676f, type: 3}
   m_Name: Enemy_Hexer
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.EnemyData
-  maxHealth: 24
+  maxHealth: 30
   actions:
   - {fileID: 11400000, guid: e36915f9fbe856b4480fa59869641449, type: 2}
   - {fileID: 11400000, guid: 05c80ab58e1d3b14a890d8e5330d1c55, type: 2}

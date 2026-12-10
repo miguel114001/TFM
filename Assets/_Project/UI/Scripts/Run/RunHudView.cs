@@ -9,7 +9,10 @@ namespace AnadaEterna.UI
     public class RunHudView : MonoBehaviour
     {
         private const string Separator = " · ";
-        [SerializeField] private TMP_Text label;
+        [SerializeField] private TMP_Text healthText;
+        [SerializeField] private TMP_Text goldText;
+        [SerializeField] private TMP_Text seedText;
+
         [SerializeField] private RelicBarView relicBar;
         public void Show(RunState state)
         {
@@ -17,10 +20,12 @@ namespace AnadaEterna.UI
             {
                 throw new ArgumentNullException(nameof(state));
             }
-            string health = $"{TextTable.Get("ui.run.health")} {state.CurrentHealth}/{state.MaxHealth}";
-            string gold = $"{TextTable.Get("ui.run.gold")} {state.Gold}";
+            string health = $"{state.CurrentHealth}/{state.MaxHealth}";
+            string gold = $"{state.Gold}";
             string seed = $"{TextTable.Get("ui.run.seed")} {state.Seed.Value}";
-            this.label.text = string.Join(Separator, health, gold, seed);
+            this.healthText.text = health;
+            this.goldText.text = gold;
+            this.seedText.text = seed;
             if(this.relicBar != null)
             {
                 this.relicBar.Show(state.Relics);

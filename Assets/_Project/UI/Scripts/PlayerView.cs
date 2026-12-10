@@ -64,7 +64,7 @@ namespace AnadaEterna.UI
 
         private void RefreshStatus()
         {
-            this.statusRow.ShowStatuses(StatusTextFormatter.FormatStatusEntries(this.character));
+            this.statusRow.ShowStatuses(this.character);
         }
 
         private void OnShieldChanged(CombatCharacter sender)

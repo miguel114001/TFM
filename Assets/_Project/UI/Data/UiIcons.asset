@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7625f78dd20f3bb408fd77fab606943d, type: 3}
+  m_Name: UiIcons
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.UI.UiIconSet
+  attack: {fileID: 21300000, guid: 3d03e7e7ebc1cac45875bbf41320401c, type: 3}
+  hex: {fileID: 21300000, guid: c12d56437b8e359409b05b804d539a79, type: 3}
+  defend: {fileID: 21300000, guid: a3783a258761a264497a738e2a375308, type: 3}
+  buff: {fileID: 21300000, guid: 77c0f6263a2159345bb80705e62510bc, type: 3}
+  heal: {fileID: 21300000, guid: 9d5db61c39a709445876029f0edf1d42, type: 3}
+  attackColor: {r: 1, g: 0.5411765, b: 0.47843137, a: 1}
+  hexColor: {r: 0.7882353, g: 0.63529414, b: 1, a: 1}
+  defendColor: {r: 0.5529412, g: 0.72156864, b: 1, a: 1}
+  buffColor: {r: 0.9019608, g: 0.75686276, b: 0.2901961, a: 1}
+  healColor: {r: 0.5254902, g: 0.8509804, b: 0.56078434, a: 1}
+  weak: {fileID: 21300000, guid: fc769f1df6dcbc648840a8718b934e4b, type: 3}
+  vulnerable: {fileID: 21300000, guid: 455af6002d0b80741b5eeeaf57b21056, type: 3}
+  shield: {fileID: 21300000, guid: a3783a258761a264497a738e2a375308, type: 3}
+  energy: {fileID: 21300000, guid: 2029040911662ba4297b6baf4cc68fa5, type: 3}
+  health: {fileID: 21300000, guid: 6031921a507648342b596bbb7e4b87d5, type: 3}
+  gold: {fileID: 21300000, guid: 984663444993311419d3587042c18c13, type: 3}
+  drawPile: {fileID: 21300000, guid: 4878c59748ce6b540824db2978d2cb75, type: 3}
+  discardPile: {fileID: 21300000, guid: 1eeee7fe87d75ff4b9ccb76c6ffc66e2, type: 3}
+  sibyl: {fileID: 21300000, guid: 1e61f09bd4dae9247877c9f2ed27bba2, type: 3}
+  hiddenNode: {fileID: 21300000, guid: 01251cd25dabf6e41bc2dd27ae53dde2, type: 3}

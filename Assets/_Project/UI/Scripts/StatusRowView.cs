@@ -13,6 +13,7 @@ namespace AnadaEterna.UI
 
         [SerializeField] private StatusTagView tagPrefab;
         [SerializeField] private StatusTooltipTrigger statusTooltip;
+        [SerializeField] private UiIconSet icons;
         [SerializeField] private Color shieldBackground = new Color32(0x2D, 0x5A, 0x9E, 0xFF);
         [SerializeField] private Color shieldTextColor = Color.white;
         [SerializeField] private Color statusBackground = new Color32(0x3A, 0x3A, 0x46, 0xFF);
@@ -20,7 +21,7 @@ namespace AnadaEterna.UI
 
         private readonly List<StatusTagView> tags = new List<StatusTagView>();
         private int shield;
-        private readonly List<string> statuses = new List<string>();
+        private readonly List<KeyValuePair<StatusType, int>> statuses = new List<KeyValuePair<StatusType, int>> ();
         private bool missingPrefabWarned;
 
         public void ShowShield(int amount)
@@ -29,19 +30,10 @@ namespace AnadaEterna.UI
             Refresh();
         }
 
-        public void ShowStatuses(IReadOnlyList<string> entries)
+        public void ShowStatuses(CombatCharacter character)
         {
             this.statuses.Clear();
-            if (entries != null)
-            {
-                foreach (string entry in entries)
-                {
-                    if (!string.IsNullOrEmpty(entry))
-                    {
-                        this.statuses.Add(entry);
-                    }
-                }
-            }
+            this.statuses.AddRange(StatusTextFormatter.GetActiveStatuses(character));
             Refresh();
         }
 
@@ -76,11 +68,11 @@ namespace AnadaEterna.UI
             int index = 0;
             if (this.shield > 0)
             {
-                GetTag(index++).Set($"{TextTable.Get(ShieldLabelKey)} {this.shield}", this.shieldBackground, this.shieldTextColor);
+                GetTag(index++).Set(this.icons.Shield, this.shield.ToString(), this.shieldBackground, this.shieldTextColor);
             }
-            foreach (string text in this.statuses)
+            foreach (KeyValuePair<StatusType, int> status in this.statuses)
             {
-                GetTag(index++).Set(text, this.statusBackground, this.statusTextColor);
+                GetTag(index++).Set(this.icons.GetStatusIcon(status.Key), status.Value.ToString(), this.statusBackground, this.statusTextColor);
             }
             for (int i = index; i < this.tags.Count; i++)
             {

@@ -15,6 +15,8 @@ namespace AnadaEterna.UI
         [SerializeField] private CardView card;
         [SerializeField] private Button buyButton;
         [SerializeField] private TMP_Text priceLabel;
+        [SerializeField] private Image priceIcon;
+
 
         private int price;
 
@@ -48,6 +50,7 @@ namespace AnadaEterna.UI
         {
             this.buyButton.interactable = canBuy && !sold;
             this.priceLabel.text = sold ? TextTable.Get(SoldKey) : FormatPrice();
+            this.priceIcon.gameObject.SetActive(!sold);
             this.card.SetInteractable(!sold);
         }
 
@@ -58,7 +61,7 @@ namespace AnadaEterna.UI
 
         private string FormatPrice()
         {
-            return $"{this.price} {TextTable.Get(GoldKey)}";
+            return $"{this.price}";
         }
     }
 }

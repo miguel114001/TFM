@@ -228,7 +228,7 @@ namespace AnadaEterna.UI
 
         private void RefreshStatus()
         {
-            this.statusRow.ShowStatuses(StatusTextFormatter.FormatStatusEntries(this.enemy.Character));
+            this.statusRow.ShowStatuses(this.enemy.Character);
         }
 
         private void OnDisable()

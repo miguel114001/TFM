@@ -16,6 +16,6 @@ MonoBehaviour:
   turnEnergyAmount: 3
   turnCardDrawAmount: 5
   starterDeck: {fileID: 11400000, guid: 01b26fbe777f7f14dbc177a46be7959b, type: 2}
-  characterNameKey: character.alpha.name
+  characterNameKey: character.final.name
   characterSprite: {fileID: 21300000, guid: 6f37649fb1b041242a1bca736da3e33c, type: 3}
   cardPool: {fileID: 11400000, guid: 2f0680d16f48a0444915446cd79649af, type: 2}
