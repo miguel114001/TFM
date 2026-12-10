@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Run.RunConfigData
   playerCharacter: {fileID: 11400000, guid: 32c1194543d8b744d89e038785b2b249, type: 2}
   mapConfig: {fileID: 11400000, guid: fbf525f4c46d5324f8dafd7bef3b1d80, type: 2}
-  startingGold: 0
+  startingGold: 15
   normalEncounters: {fileID: 11400000, guid: 3192cadc5c621894593d665225cc2418, type: 2}
   eliteEncounters: {fileID: 11400000, guid: ace52bf80dcabc543af95be2f500455b, type: 2}
   bossEncounters: {fileID: 11400000, guid: 340f244bbbd64b841bcd5e7c3042383f, type: 2}

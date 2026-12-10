@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7a85825af1445945aa2d06d7b8de2d0, type: 3}
   m_Name: MapConfig_Final
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.MapGeneration.MapConfigData
-  floorCount: 10
+  floorCount: 11
   columnCount: 7
   pathCount: 6
   firstFloorType: {fileID: 11400000, guid: 9b6065e1426a8034a97bf4bb8145de32, type: 2}

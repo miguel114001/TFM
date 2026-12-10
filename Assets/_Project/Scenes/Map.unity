@@ -1147,7 +1147,7 @@ MonoBehaviour:
   endView: {fileID: 637392864}
   hud: {fileID: 2027346371}
   sibylView: {fileID: 654429052}
-  debugSeed: 11
+  debugSeed: 0
   restView: {fileID: 186212879}
   shopView: {fileID: 707830012}
   eventView: {fileID: 2119675911}
