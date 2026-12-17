@@ -14,12 +14,20 @@ namespace AnadaEterna.UI
         [SerializeField] private Button button;
         [SerializeField] private Image background;
         [SerializeField] private TMP_Text label;
-        [SerializeField] private Color availableColor = new Color(0.95f, 0.80f, 0.35f, 1f);
-        [SerializeField] private Color currentColor = new Color(0.40f, 0.75f, 1f, 1f);
-        [SerializeField] private Color visitedColor = new Color(0.45f, 0.45f, 0.45f, 1f);
-        [SerializeField] private Color lockedColor = Color.white;
+        [SerializeField] private Image icon;
+        [SerializeField] private Outline outline;
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private UiIconSet icons;
+        [SerializeField] private Color paperColor = new Color32(0xF4, 0xF1, 0xEA, 0xFF);
+        [SerializeField] private Color inkColor = new Color32(0x1F, 0x1A, 0x17, 0xFF);
+        [SerializeField] private Color hiddenBackground = new Color32(0x3A, 0x3A, 0x44, 0xFF);
+        [SerializeField] private Color currentColor = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
+        [SerializeField] private Color availableOutline = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
+        [SerializeField, Range(0f, 1f)] private float visitedAlpha = 0.5f;
+        private bool typeVisible = true;
 
         private MapNode node;
+        private MapNodeState state;
 
         public event Action<MapNode> Clicked;
         public MapNode Node => this.node;
@@ -37,38 +45,32 @@ namespace AnadaEterna.UI
             }
         }
 
-        public void Bind(MapNode node, bool showType)
+        public void Bind(MapNode node)
         {
             if (node == null)
             {
                 throw new ArgumentNullException(nameof(node));
             }
             this.node = node;
-            this.label.text = showType ? TextTable.Get(node.Type.KeyName) : UnknownLabel;
         }
 
         public void SetState(MapNodeState state)
         {
-            this.background.color = this.GetColor(state);
-            this.button.interactable = state == MapNodeState.Available;
+            this.state = state;
+            ApplyState();
         }
-
-        private Color GetColor(MapNodeState state)
+        private void ApplyState()
         {
-            switch (state)
-            {
-                case MapNodeState.Available:
-                    return this.availableColor;
-                case MapNodeState.Current:
-                    return this.currentColor;
-                case MapNodeState.Visited:
-                    return this.visitedColor;
-                case MapNodeState.Locked:
-                    return this.lockedColor;
-                default:
-                    Debug.LogWarning($"MapNodeView: state '{state}' has no color, using the locked color.", this);
-                    return this.lockedColor;
-            }
+            bool hidden = !this.typeVisible && this.state != MapNodeState.Current;
+            this.background.color = this.state == MapNodeState.Current ? this.currentColor
+                : hidden ? this.hiddenBackground : this.paperColor;
+            Color ink = hidden ? this.paperColor : this.inkColor;
+            this.icon.color = ink;
+            this.label.color = ink;
+            this.outline.enabled = this.state == MapNodeState.Available;
+            this.outline.effectColor = this.availableOutline;
+            this.canvasGroup.alpha = this.state == MapNodeState.Visited ? this.visitedAlpha : 1f;
+            this.button.interactable = this.state == MapNodeState.Available;
         }
 
         private void OnButtonClicked()
@@ -78,6 +80,15 @@ namespace AnadaEterna.UI
                 return;
             }
             this.Clicked?.Invoke(this.node);
+        }
+        public void SetTypeVisible(bool visible)
+        {
+            this.typeVisible = visible;
+            this.label.text = visible ? TextTable.Get(this.node.Type.KeyName) : UnknownLabel;
+            Sprite sprite = visible ? this.node.Type.Icon : this.icons.HiddenNode;
+            this.icon.sprite = sprite;
+            this.icon.enabled = sprite != null;
+            ApplyState();
         }
     }
 }

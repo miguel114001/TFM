@@ -39,29 +39,13 @@ namespace AnadaEterna.Combat
         //The stream is created on every call, not kept, so the same call always starts from the same sequence
         private List<CardData> DrawCardChoices(CardPoolData pool)
         {
-            var choices = new List<CardData>();
-            if (pool == null || pool.Cards.Count == 0)
+            if (pool == null)
             {
-                return choices;
-            }
-
-            var candidates = new List<CardData>(pool.Cards.Count);
-            foreach (CardData card in pool.Cards)
-            {
-                if (card != null)
-                {
-                    candidates.Add(card);
-                }
+                return new List<CardData>();
             }
 
             RandomStream stream = this.seed.CreateStream(CombatSetup.RewardContext, this.combatIndex);
-            stream.Shuffle(candidates);
-            int count = Math.Min(CardChoiceCount, candidates.Count);
-            for (int i = 0; i < count; i++)
-            {
-                choices.Add(candidates[i]);
-            }
-            return choices;
+            return pool.Draw(stream, CardChoiceCount);
         }
     }
 }

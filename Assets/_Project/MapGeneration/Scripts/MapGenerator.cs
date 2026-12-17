@@ -203,7 +203,7 @@ namespace AnadaEterna.MapGeneration
 
         public static bool IsSpecial(NodeCategory category)
         {
-            return category == NodeCategory.Elite || category == NodeCategory.Rest || category == NodeCategory.Shop;
+            return category == NodeCategory.Elite || category == NodeCategory.Rest || category == NodeCategory.Shop || category == NodeCategory.Event;
         }
     }
 }

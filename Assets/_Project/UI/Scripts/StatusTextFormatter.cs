@@ -92,7 +92,23 @@ namespace AnadaEterna.UI
             }
             return string.Join("\n", statusDescriptions);
         }
-        
+        public static List<KeyValuePair<StatusType, int>> GetActiveStatuses(CombatCharacter character)
+        {
+            var result = new List<KeyValuePair<StatusType, int>>();
+            if (character == null || !character.IsAlive)
+            {
+                return result;
+            }
+            foreach (StatusType status in statusOrder)
+            {
+                int turns = character.GetStatusTurns(status);
+                if (turns > 0)
+                {
+                    result.Add(new KeyValuePair<StatusType, int>(status, turns));
+                }
+            }
+            return result;
+        }
 
     }
 }

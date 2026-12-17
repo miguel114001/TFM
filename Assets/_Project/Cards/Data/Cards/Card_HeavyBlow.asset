@@ -18,6 +18,6 @@ MonoBehaviour:
   cardImage: {fileID: 21300000, guid: e092c80047b815844a5a52be0b1ee319, type: 3}
   effectEntries:
   - effect: {fileID: 11400000, guid: 2679cb41272a9824daab320429bdd17d, type: 2}
-    amount: 14
+    amount: 16
     target: 2
   isCursed: 0

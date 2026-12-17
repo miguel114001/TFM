@@ -15,6 +15,7 @@ namespace AnadaEterna.Combat
         private readonly RunSeed seed;
         private readonly int combatIndex;
         private readonly CombatKind kind;
+        private readonly List<ICombatRelic> relics = new List<ICombatRelic>();
 
         public PlayerCharacterData Player => this.player;
         public int CurrentHealth => this.currentHealth;
@@ -24,8 +25,8 @@ namespace AnadaEterna.Combat
         public RunSeed Seed => this.seed;
         public int CombatIndex => this.combatIndex;
         public CombatKind Kind => this.kind;
-
-        public CombatRequest(PlayerCharacterData player, int currentHealth, int maxHealth, IReadOnlyList<CardData> deck, IReadOnlyList<EnemyData> enemies, RunSeed seed, int combatIndex, CombatKind kind)
+        public IReadOnlyList<ICombatRelic> Relics => this.relics;
+        public CombatRequest(PlayerCharacterData player, int currentHealth, int maxHealth, IReadOnlyList<CardData> deck, IReadOnlyList<EnemyData> enemies, RunSeed seed, int combatIndex, CombatKind kind, IReadOnlyList<ICombatRelic> relics = null)
         {
             if(player == null)
             {
@@ -50,6 +51,19 @@ namespace AnadaEterna.Combat
             if(combatIndex < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(combatIndex), combatIndex, "Index out of range");
+            }
+
+            var relicsCopy = new List<ICombatRelic>();
+            if(relics != null)
+            {
+                foreach(ICombatRelic relic in relics)
+                {
+                    if(relic == null)
+                    {
+                        throw new ArgumentException("The relics list contains a null element.", nameof(relics));
+                    }
+                    relicsCopy.Add(relic);
+                }
             }
 
             var deckCopy = new List<CardData>(deck.Count);
@@ -80,9 +94,10 @@ namespace AnadaEterna.Combat
             this.seed = seed;
             this.combatIndex = combatIndex;
             this.kind = kind;
+            this.relics = relicsCopy;
         }
 
-        public static CombatRequest ForNewCharacter(PlayerCharacterData player, IReadOnlyList<EnemyData> enemies, RunSeed seed, int combatIndex, CombatKind kind = CombatKind.Normal)
+        public static CombatRequest ForNewCharacter(PlayerCharacterData player, IReadOnlyList<EnemyData> enemies, RunSeed seed, int combatIndex, CombatKind kind = CombatKind.Normal, IReadOnlyList<ICombatRelic> relics = null)
         {
             if(player == null)
             {
@@ -93,7 +108,7 @@ namespace AnadaEterna.Combat
                 throw new InvalidOperationException($"Player character '{player.name}' has no starter deck.");
             }
 
-            return new CombatRequest(player, player.MaxHealth, player.MaxHealth, player.StarterDeck.DeckCards, enemies, seed, combatIndex, kind);
+            return new CombatRequest(player, player.MaxHealth, player.MaxHealth, player.StarterDeck.DeckCards, enemies, seed, combatIndex, kind, relics);
         }
     }
 }

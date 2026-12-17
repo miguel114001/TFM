@@ -30,6 +30,9 @@ namespace AnadaEterna.UI
         [SerializeField] private GameObject rule;
         [SerializeField] private Color filetColor = new Color32(0x1F, 0x1A, 0x17, 0xFF);
         [SerializeField] private Color cursedFiletColor = new Color32(0x8E, 0x1F, 0x1F, 0xFF);
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField, Range(0,1)] private float disabledAlpha = 0.45f;
+        private bool interactable = true;
 
         private CardInstance card;
         private bool hovered;
@@ -92,6 +95,10 @@ namespace AnadaEterna.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            if(!this.interactable)
+            {
+                return;
+            }
             if (eventData.button != PointerEventData.InputButton.Left || this.card == null)
             {
                 return;
@@ -112,6 +119,10 @@ namespace AnadaEterna.UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            if (!this.interactable)
+            {
+                return;
+            }
             if (!this.hoverEnabled || this.card == null)
             {
                 return;
@@ -173,6 +184,18 @@ namespace AnadaEterna.UI
             else
             {
                 this.hoverCanvas.sortingOrder = 0;
+            }
+        }
+        public void SetInteractable(bool value)
+        {
+            this.interactable = value;
+            if (this.canvasGroup != null)
+            {
+                this.canvasGroup.alpha = this.interactable ? 1f : this.disabledAlpha;
+            }
+            if (!this.interactable)
+            {
+                SetHovered(false);
             }
         }
     }

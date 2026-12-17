@@ -1,9 +1,10 @@
+using System;
 using UnityEngine;
 using System.Collections.Generic;
+using AnadaEterna.Core;
 
 namespace AnadaEterna.Cards
 {
-    //The cards a reward can offer. It is a list of assets, shared and never changed during a run.
     [CreateAssetMenu(fileName = "CardPool_New", menuName = "AnadaEterna/Cards/Card Pool")]
     public class CardPoolData : ScriptableObject
     {
@@ -33,6 +34,35 @@ namespace AnadaEterna.Cards
                 }
                 firstIndexes.Add(card, i);
             }
+        }
+        public List<CardData> Draw(RandomStream stream, int count)
+        {
+            if (stream == null) 
+            { 
+                throw new ArgumentNullException(nameof(stream)); 
+            }
+            var choices = new List<CardData>();
+            if (this.poolCards == null || this.poolCards.Count == 0)
+            {
+                return choices;
+            }
+
+            var candidates = new List<CardData>(this.poolCards.Count);
+            foreach (CardData card in this.poolCards)
+            {
+                if (card != null)
+                {
+                    candidates.Add(card);
+                }
+            }
+
+            stream.Shuffle(candidates);
+            int drawCount = Math.Min(count, candidates.Count);
+            for (int i = 0; i < drawCount; i++)
+            {
+                choices.Add(candidates[i]);
+            }
+            return choices;
         }
     }
 }

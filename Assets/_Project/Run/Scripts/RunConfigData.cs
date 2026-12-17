@@ -15,6 +15,16 @@ namespace AnadaEterna.Run
         [SerializeField] private EncounterPoolData eliteEncounters;
         [SerializeField] private EncounterPoolData bossEncounters;
         [SerializeField, Range(1, 100)] private int restHealPercent = 30;
+        [SerializeField, Min(0)] private int sibylGoldCost = 25;
+        [SerializeField, Min(1)] private int sibylHealthCost = 6;
+        [SerializeField, Min(1)] private int minDeckSize = 5;
+        [SerializeField, Min(1)] private int shopCardCount = 4;
+        [SerializeField, Min(1)] private int shopCardPrice = 35;
+        [SerializeField, Min(1)] private int shopCursedCardPrice = 45;
+        [SerializeField, Min(1)] private int shopCardRemovalPrice = 50;
+        [SerializeField] private EventPoolData eventPool;
+        [SerializeField, Min(1)] private int minMaxHealth = 10;
+        [SerializeField] private RelicPoolData relicPool;
 
         public PlayerCharacterData PlayerCharacter => this.playerCharacter;
         public MapConfigData MapConfig => this.mapConfig;
@@ -23,6 +33,16 @@ namespace AnadaEterna.Run
         public EncounterPoolData EliteEncounters => this.eliteEncounters;
         public EncounterPoolData BossEncounters => this.bossEncounters;
         public int RestHealPercent => this.restHealPercent;
+        public int SibylGoldCost => this.sibylGoldCost;
+        public int SibylHealthCost => this.sibylHealthCost;
+        public int MinDeckSize => this.minDeckSize;
+        public int ShopCardCount => this.shopCardCount;
+        public int ShopCardPrice => this.shopCardPrice;
+        public int ShopCursedCardPrice => this.shopCursedCardPrice;
+        public int ShopCardRemovalPrice => this.shopCardRemovalPrice;
+        public EventPoolData EventPool => this.eventPool;
+        public int MinMaxHealth => this.minMaxHealth;
+        public RelicPoolData RelicPool => this.relicPool;
 
         private void OnValidate()
         {

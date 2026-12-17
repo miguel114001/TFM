@@ -8,116 +8,78 @@ namespace AnadaEterna.UI
 {
     public class IntentView : MonoBehaviour
     {
-        const string Separator = " · ";
         [SerializeField] private GameObject chip;
-        [SerializeField] private TMP_Text intentText;
-        [SerializeField] private Color attackColor = new Color32(0xFF, 0x8A, 0x7A, 0xFF);
-        [SerializeField] private Color defendColor = new Color32(0x8D, 0xB8, 0xFF, 0xFF);
-        [SerializeField] private Color healColor   = new Color32(0x86, 0xD9, 0x8F, 0xFF);
-        [SerializeField] private Color hexColor    = new Color32(0xC9, 0xA2, 0xFF, 0xFF);
-        [SerializeField] private Color buffColor   = new Color32(0xF2, 0xB3, 0x6B, 0xFF);
-        private static readonly IntentCategory[] displayOrder =
-        {
-            IntentCategory.Attack, IntentCategory.Hex, IntentCategory.Defend, IntentCategory.Heal, IntentCategory.Buff
-        };
+    [SerializeField] private TMP_Text actionNameText;
+    [SerializeField] private Transform entriesContainer;
+    [SerializeField] private IntentEntryView entryPrefab;
+    [SerializeField] private UiIconSet icons;
 
-        private void Awake()
+    private static readonly IntentCategory[] displayOrder =
+    {
+        IntentCategory.Attack, IntentCategory.Hex, IntentCategory.Defend, IntentCategory.Heal, IntentCategory.Buff
+    };
+    private readonly List<IntentEntryView> entries = new List<IntentEntryView>();
+
+    public void Show(EnemyActionData enemyAction, IntentPreview preview)
+    {
+        if (enemyAction == null)
         {
-            if (this.chip == null)
-            {
-                Debug.LogWarning($"{nameof(IntentView)} on '{this.name}' has no chip assigned.", this);
-            }
+            this.chip.SetActive(false);
+            return;
         }
+        this.chip.SetActive(true);
+        this.actionNameText.text = TextTable.Get(enemyAction.ActionName);
 
-        private static string GetCategoryKey(IntentCategory intentCat)
+        int index = 0;
+        foreach (IntentCategory category in displayOrder)
         {
-            switch (intentCat)
+            if ((enemyAction.Intent & category) == 0)
             {
-                case IntentCategory.Attack:
-                    return "intent.attack.name";
-                case IntentCategory.Hex:
-                    return "intent.hex.name";
-                case IntentCategory.Defend:
-                    return "intent.defend.name";
-                case IntentCategory.Buff:
-                    return "intent.buff.name";
-                case IntentCategory.Heal:
-                    return "intent.heal.name";
-                default:
-                    return string.Empty;
+                continue;
             }
-        }
-
-        private Color GetCategoryColor(IntentCategory category)
-        {
-            switch (category)
+            Color color = this.icons.GetIntentColor(category);
+            bool shown = false;
+            if (preview != null)
             {
-                case IntentCategory.Attack:
-                    return this.attackColor;
-                case IntentCategory.Hex:
-                    return this.hexColor;
-                case IntentCategory.Defend:
-                    return this.defendColor;
-                case IntentCategory.Buff:
-                    return this.buffColor;
-                case IntentCategory.Heal:
-                    return this.healColor;
-                default:
-                    return Color.white;
-            }
-        }
-
-        public void Show(EnemyActionData enemyAction, IntentPreview preview)
-        {
-            if(enemyAction == null)
-            {
-                this.chip.SetActive(false);
-                return;
-            }
-            this.chip.SetActive(true);
-
-            var parts = new List<string> { TextTable.Get(enemyAction.ActionName) };
-            foreach (IntentCategory category in displayOrder)
-            {
-                if ((enemyAction.Intent & category) != 0)
+                foreach (IntentPreviewEntry entry in preview.Entries)
                 {
-                    string part = TextTable.Get(GetCategoryKey(category));
-                    string amount = GetAmountText(category, preview);
-                    if (!string.IsNullOrEmpty(amount))
+                    if (entry.Category != category)
                     {
-                        string hex = ColorUtility.ToHtmlStringRGB(GetCategoryColor(category));
-                        part += $" <color=#{hex}><b>{amount}</b></color>";
+                        continue;
                     }
-                    parts.Add(part);
+                    Sprite sprite = entry.Status != StatusType.None
+                        ? this.icons.GetStatusIcon(entry.Status)
+                        : this.icons.GetIntentIcon(category);
+                    GetEntry(index++).Set(sprite, color, entry.Amount.ToString());
+                    shown = true;
                 }
             }
-            this.intentText.text = string.Join(Separator, parts);
+            if (!shown)
+            {
+                GetEntry(index++).Set(this.icons.GetIntentIcon(category), color, string.Empty);
+            }
         }
-
-        private static string GetAmountText(IntentCategory category, IntentPreview preview)
+        for (int i = index; i < this.entries.Count; i++)
         {
-            if (preview == null)
-            {
-                return string.Empty;
-            }
-            List<string> amounts = new List<string>();
-            foreach (IntentPreviewEntry entry in preview.Entries)
-            {
-                if (entry.Category != category)
-                {
-                    continue;
-                }
-                if (entry.Status != StatusType.None)
-                {
-                    amounts.Add(StatusTextFormatter.FormatStatus(entry.Status, entry.Amount));
-                }
-                else
-                {
-                    amounts.Add(entry.Amount.ToString());
-                }
-            }
-            return string.Join(" ", amounts);
+            this.entries[i].gameObject.SetActive(false);
         }
+    }
+
+    private IntentEntryView GetEntry(int index)
+    {
+        IntentEntryView entry;
+        if (index < this.entries.Count)
+        {
+            entry = this.entries[index];
+        }
+        else
+        {
+            entry = Instantiate(this.entryPrefab, this.entriesContainer);
+            this.entries.Add(entry);
+        }
+        entry.gameObject.SetActive(true);
+        return entry;
+    }
 
     }
 }

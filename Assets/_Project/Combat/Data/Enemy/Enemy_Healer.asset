@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 998b684d7e87ab040a09ec7eb3ca676f, type: 3}
   m_Name: Enemy_Healer
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.EnemyData
-  maxHealth: 24
+  maxHealth: 27
   actions:
   - {fileID: 11400000, guid: dd88bf61d69877d449e74ec260a13cb8, type: 2}
   - {fileID: 11400000, guid: 4488537904e1c094aa268bfeadae1d25, type: 2}
@@ -20,4 +20,4 @@ MonoBehaviour:
   behaviour: {fileID: 11400000, guid: 178618ce1fb5c8b44bcfd1abeb9e3a18, type: 2}
   enemyNameKey: enemy.healer.name
   enemySprite: {fileID: 21300000, guid: be641b7e91c634847af3b21801340b56, type: 3}
-  goldReward: 10
+  goldReward: 15

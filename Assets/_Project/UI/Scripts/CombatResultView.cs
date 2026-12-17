@@ -3,6 +3,7 @@ using System.Collections;
 using AnadaEterna.Cards;
 using AnadaEterna.Combat;
 using AnadaEterna.Core;
+using AnadaEterna.Run;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,10 +32,12 @@ namespace AnadaEterna.UI
         private CombatController controller;
         private ICombatRewardSource rewardSource;
         private Coroutine waitTimerCoroutine;
+        private RelicData relicReward;
 
         public event Action<int> GoldClaimed;
         public event Action<CardData> CardClaimed;
         public event Action<CombatResult> ContinueRequested;
+        public event Action<RelicData> RelicClaimed;
 
         public void SetRewardSource(ICombatRewardSource source)
         {
@@ -56,7 +59,7 @@ namespace AnadaEterna.UI
 
         public override void Bind(CombatController controller)
         {
-            this.Unbind();
+            Unbind();
             if (this.panel == null || this.titleText == null || this.rewardView == null
                 || this.exitButton == null || this.exitLabel == null
                 || this.subtitleText == null || this.box == null)
@@ -68,15 +71,16 @@ namespace AnadaEterna.UI
             this.panel.SetActive(false);
             this.exitButton.interactable = true;
 
-            this.exitButton.onClick.AddListener(this.OnExitClicked);
-            this.rewardView.GoldClaimed += this.OnRewardGoldClaimed;
-            this.rewardView.CardClaimed += this.OnRewardCardClaimed;
-            this.rewardView.StateChanged += this.OnRewardStateChanged;
-            this.controller.CombatEnded += this.OnCombatEnded;
+            this.exitButton.onClick.AddListener(OnExitClicked);
+            this.rewardView.GoldClaimed += OnRewardGoldClaimed;
+            this.rewardView.CardClaimed += OnRewardCardClaimed;
+            this.rewardView.StateChanged += OnRewardStateChanged;
+            this.controller.CombatEnded += OnCombatEnded;
+            this.rewardView.RelicClaimed += OnRewardRelicClaimed;
 
             if (this.controller.Phase == CombatPhase.Ended)
             {
-                this.ShowResult(this.controller.Result);
+                ShowResult(this.controller.Result);
             }
         }
 
@@ -84,22 +88,23 @@ namespace AnadaEterna.UI
         {
             if (this.waitTimerCoroutine != null)
             {
-                this.StopCoroutine(this.waitTimerCoroutine);
+                StopCoroutine(this.waitTimerCoroutine);
                 this.waitTimerCoroutine = null;
             }
             if (this.exitButton != null)
             {
-                this.exitButton.onClick.RemoveListener(this.OnExitClicked);
+                this.exitButton.onClick.RemoveListener(OnExitClicked);
             }
             if (this.rewardView != null)
             {
-                this.rewardView.GoldClaimed -= this.OnRewardGoldClaimed;
-                this.rewardView.CardClaimed -= this.OnRewardCardClaimed;
-                this.rewardView.StateChanged -= this.OnRewardStateChanged;
+                this.rewardView.GoldClaimed -= OnRewardGoldClaimed;
+                this.rewardView.CardClaimed -= OnRewardCardClaimed;
+                this.rewardView.StateChanged -= OnRewardStateChanged;
+                this.rewardView.RelicClaimed -= OnRewardRelicClaimed;
             }
             if (this.controller != null)
             {
-                this.controller.CombatEnded -= this.OnCombatEnded;
+                this.controller.CombatEnded -= OnCombatEnded;
             }
             if (this.panel != null)
             {
@@ -147,7 +152,7 @@ namespace AnadaEterna.UI
                 {
                     reward = this.rewardSource.GetReward(this.controller);
                 }
-                this.rewardView.Show(reward);
+                this.rewardView.Show(reward, this.relicReward);
                 //No reward source means the boss: it ends the run and gives no reward
                 this.subtitleText.text = TextTable.Get(reward != null ? VictorySubtitleKey : BossSubtitleKey);
             }
@@ -185,6 +190,14 @@ namespace AnadaEterna.UI
         private void OnRewardCardClaimed(CardData card)
         {
             CardClaimed?.Invoke(card);
+        }
+        public void SetRelicReward(RelicData relic)
+        {
+            this.relicReward = relic;
+        }
+        private void OnRewardRelicClaimed(RelicData relic)
+        {
+            RelicClaimed?.Invoke(relic);
         }
     }
 }

@@ -79,6 +79,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.StatusRowView
   tagPrefab: {fileID: 5877745278598478854, guid: 1d48e9a98330f454f8d3acf6666e1338, type: 3}
   statusTooltip: {fileID: 2799449533632357824}
+  icons: {fileID: 11400000, guid: 5ff0baecefb662241aaccc1c721ed09d, type: 2}
   shieldBackground: {r: 0.1764706, g: 0.3529412, b: 0.61960787, a: 1}
   shieldTextColor: {r: 1, g: 1, b: 1, a: 1}
   statusBackground: {r: 0.22745098, g: 0.22745098, b: 0.27450982, a: 1}

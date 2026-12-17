@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 998b684d7e87ab040a09ec7eb3ca676f, type: 3}
   m_Name: Enemy_EliteHexer
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.EnemyData
-  maxHealth: 55
+  maxHealth: 60
   actions:
   - {fileID: 11400000, guid: 519d03e9458a0594d89a5db8d993f09d, type: 2}
   - {fileID: 11400000, guid: ad045860ce98888489b6d16b40d7a66b, type: 2}
@@ -20,4 +20,4 @@ MonoBehaviour:
   behaviour: {fileID: 11400000, guid: 6c6904e549e979646b81681ad55e649f, type: 2}
   enemyNameKey: enemy.eliteHexer.name
   enemySprite: {fileID: 21300000, guid: e6a039f99543df244b7a98a3096cd2e3, type: 3}
-  goldReward: 25
+  goldReward: 30

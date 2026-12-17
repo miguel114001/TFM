@@ -24,6 +24,8 @@ namespace AnadaEterna.Combat
         private readonly IReadOnlyList<ICharacter> playerInstances;
         private CombatResult combatResult = CombatResult.None;
         private int enemyTurnIndex = 0;
+        private readonly IReadOnlyList<ICombatRelic> relics;
+        private readonly RelicCombatContext relicContext;
 
         //Current phase of the combat
         public CombatPhase Phase => this.phase;
@@ -41,6 +43,8 @@ namespace AnadaEterna.Combat
         //The enemies of this combat. It is the controller's own copy of the list given to the constructor
         public IReadOnlyList<CombatEnemy> Enemies => this.enemies;
         public CombatResult Result => this.combatResult;
+        public IReadOnlyList<ICombatRelic> Relics => this.relics;
+        
         //The enemy that acts next in the enemy turn. Null if it is not the enemy turn or nobody is left to act.
         public CombatEnemy NextEnemyToAct
         {
@@ -50,7 +54,7 @@ namespace AnadaEterna.Combat
                 {
                     return null;
                 }
-                int index = this.FindNextActingIndex();
+                int index = FindNextActingIndex();
                 if (index < 0)
                 {
                     return null;
@@ -63,9 +67,10 @@ namespace AnadaEterna.Combat
         public event Action<CombatResult> CombatEnded;
         public event Action EnergyChanged;
         public event Action<CombatPhase> PhaseChanged;
+        public event Action<ICombatRelic> RelicTriggered;
 
         //Creates the controller of one combat. The combat does not start until "StartCombat" is called
-        public CombatController(PlayerCharacterData playerData, CombatCharacter playerCharacter, IReadOnlyList<CombatEnemy> enemies, CombatDeck deck, RandomStream randomStream, IEnemyActionSource enemyActionSource)
+        public CombatController(PlayerCharacterData playerData, CombatCharacter playerCharacter, IReadOnlyList<CombatEnemy> enemies, CombatDeck deck, RandomStream randomStream, IEnemyActionSource enemyActionSource, IReadOnlyList<ICombatRelic> relics = null)
         {
             if (playerData == null)
             {
@@ -111,6 +116,20 @@ namespace AnadaEterna.Combat
             this.randomStream = randomStream;
             this.enemyActionSource = enemyActionSource;
             this.playerInstances = new List<ICharacter> { playerCharacter };
+            var relicList = new List<ICombatRelic>();
+            if(relics != null)
+            {
+                foreach(ICombatRelic relic in relics)
+                {
+                    if(relic == null)
+                    {
+                        throw new ArgumentException("The relics list contains a null element.", nameof(relics));
+                    }
+                    relicList.Add(relic);
+                }
+            }
+            this.relics = relicList;
+            this.relicContext = new RelicCombatContext(playerCharacter, characterList);
         }
 
         public void StartCombat()
@@ -120,6 +139,7 @@ namespace AnadaEterna.Combat
                 Debug.LogWarning($"Cannot start the combat in phase {this.phase}.");
                 return;
             }
+            TriggerCombatStartRelics();
             StartPlayerTurn();
             CheckCombatEnd();
         }
@@ -203,7 +223,7 @@ namespace AnadaEterna.Combat
                 enemy.Character.OnTurnEnd();
             }
             this.playerCharacter.OnTurnEnd();
-            if (this.CheckCombatEnd())
+            if (CheckCombatEnd())
             {
                 return;
             }
@@ -231,7 +251,7 @@ namespace AnadaEterna.Combat
                 return false;
             }
             //Not enough energy is a normal rejection, so no warning
-            if (!this.CanSpendEnergy(amount))
+            if (!CanSpendEnergy(amount))
             {
                 return false;
             }
@@ -266,7 +286,7 @@ namespace AnadaEterna.Combat
             {
                 return PlayCardResult.CardNotInHand;
             }
-            if (!this.CanSpendEnergy(card.CardCost))
+            if (!CanSpendEnergy(card.CardCost))
             {
                 return PlayCardResult.NotEnoughEnergy;
             }
@@ -276,13 +296,13 @@ namespace AnadaEterna.Combat
                 {
                     return PlayCardResult.SelectionRequired;
                 }
-                if(!this.IsEnemy(selectedEnemy) || !selectedEnemy.IsAlive)
+                if(!IsEnemy(selectedEnemy) || !selectedEnemy.IsAlive)
                 {
                    return PlayCardResult.InvalidTarget;
                 }
             }
 
-            PlayCardResult playResult = this.PlayCard(card, selectedEnemy);
+            PlayCardResult playResult = PlayCard(card, selectedEnemy);
             return playResult;
 
         }
@@ -301,6 +321,7 @@ namespace AnadaEterna.Combat
                 target = selectedEnemy;
             }
             EffectExecutor.Execute(card, this.playerCharacter, target, this.enemyCharacters, this.randomStream);
+            TriggerCardPlayedRelics(card);
             this.playerDeck.DiscardCard(card);
             //The card is played and paid even if it ends the combat, so the result stays Played
             CheckCombatEnd();
@@ -411,6 +432,26 @@ namespace AnadaEterna.Combat
                 }
             }
             return -1;
+        }
+        private void TriggerCombatStartRelics()
+        {
+            foreach(ICombatRelic relic in this.relics)
+            {
+                if(relic.OnCombatStart(this.relicContext))
+                {
+                    RelicTriggered?.Invoke(relic);
+                }
+            }
+        }
+        private void TriggerCardPlayedRelics(CardInstance card)
+        {
+            foreach(ICombatRelic relic in this.relics)
+            {
+                if(relic.OnCardPlayed(this.relicContext, card))
+                {
+                    RelicTriggered?.Invoke(relic);
+                }
+            }
         }
     }
 }

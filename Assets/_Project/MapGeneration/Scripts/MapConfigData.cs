@@ -13,7 +13,8 @@ namespace AnadaEterna.MapGeneration
         [SerializeField] private NodeTypeData preBossFloorType;
         [SerializeField] private NodeTypeData bossType;
         [SerializeField] private NodeTypeData fallbackType;
-
+        [SerializeField, Min(1)] private int visionSteps = 2;
+        [SerializeField, Min(1)] private int revealFloorCount = 3;
         [SerializeField] private List<NodeTypeWeight> randomTypes = new List<NodeTypeWeight>();
         public int FloorCount => this.floorCount;
         public int ColumnCount => this.columnCount;
@@ -23,6 +24,8 @@ namespace AnadaEterna.MapGeneration
         public NodeTypeData BossType => this.bossType;
         public NodeTypeData FallbackType => this.fallbackType;
         public IReadOnlyList<NodeTypeWeight> RandomTypes => this.randomTypes;
+        public int VisionSteps => this.visionSteps;
+        public int RevealFloorCount => this.revealFloorCount;
 
         private void OnValidate()
         {

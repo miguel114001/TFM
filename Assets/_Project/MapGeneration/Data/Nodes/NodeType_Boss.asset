@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.MapGeneration.NodeTypeData
   category: 6
   keyName: node.boss.name
-  icon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  icon: {fileID: 21300000, guid: 365b55d8e1ffdcb48beaf39b8a840990, type: 3}

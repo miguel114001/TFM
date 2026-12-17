@@ -19,6 +19,8 @@ namespace AnadaEterna.UI
         private const string DeckKey = "ui.runend.deck";
         private const string SeedKey = "ui.run.seed";
         private const string NewRunKey = "ui.runend.newrun.label";
+        private const string MainMenuKey = "ui.runend.menu.label";
+
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text subtitleText;
@@ -29,22 +31,31 @@ namespace AnadaEterna.UI
         [SerializeField] private StatRowView seedRow;
         [SerializeField] private Button newRunButton;
         [SerializeField] private TMP_Text newRunLabel;
+        [SerializeField] private Button mainMenuButton;
+        [SerializeField] private TMP_Text mainMenuLabel;
+
         [SerializeField] private Color victoryTitleColor = new Color32(0xE6, 0xC1, 0x4A, 0xFF);
         [SerializeField] private Color defeatTitleColor = new Color32(0xFF, 0x8A, 0x7A, 0xFF);
 
         public event Action NewRunRequested;
+        public event Action MainMenuRequested;
 
         private void Awake()
         {
             Hide();
-            this.newRunButton.onClick.AddListener(this.OnNewRunClicked);
+            this.newRunButton.onClick.AddListener(OnNewRunClicked);
+            this.mainMenuButton.onClick.AddListener(OnMainMenuClicked);
         }
 
         private void OnDestroy()
         {
             if(this.newRunButton != null)
             {
-                this.newRunButton.onClick.RemoveListener(this.OnNewRunClicked);
+                this.newRunButton.onClick.RemoveListener(OnNewRunClicked);
+            }
+            if (this.mainMenuButton != null)
+            {
+                this.mainMenuButton.onClick.RemoveListener(OnMainMenuClicked);
             }
         }
 
@@ -62,6 +73,7 @@ namespace AnadaEterna.UI
             this.seedRow.Set(TextTable.Get(SeedKey), state.Seed.Value.ToString());
 
             this.newRunLabel.text = TextTable.Get(NewRunKey);
+            this.mainMenuLabel.text = TextTable.Get(MainMenuKey);
             this.panel.SetActive(true);
         }
 
@@ -72,7 +84,11 @@ namespace AnadaEterna.UI
 
         private void OnNewRunClicked()
         {
-            this.NewRunRequested?.Invoke();
+            NewRunRequested?.Invoke();
+        }
+        private void OnMainMenuClicked()
+        {
+            MainMenuRequested?.Invoke();
         }
     }
 }
