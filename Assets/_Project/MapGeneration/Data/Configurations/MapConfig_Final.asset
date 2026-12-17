@@ -35,5 +35,5 @@ MonoBehaviour:
     weight: 10
     minFloor: 2
   - type: {fileID: 11400000, guid: 4be20edc5859c77469d5d13237ed09e5, type: 2}
-    weight: 20
+    weight: 15
     minFloor: 1

@@ -15,3 +15,5 @@ MonoBehaviour:
   events:
   - {fileID: 11400000, guid: 713e5fc937e5d674f8efbb4bb4b03662, type: 2}
   - {fileID: 11400000, guid: 384ee6488a5ab4c48a9fd0b6828519f5, type: 2}
+  - {fileID: 11400000, guid: 21b7df6e43f9feb439ea5bf4b57c25f9, type: 2}
+  - {fileID: 11400000, guid: cb3ed62a6cf5dfc458e13d5f350c6612, type: 2}

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88692bf4f59a1b408b9d3143e33d122, type: 3}
+  m_Name: Event_Tomb
+  m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Run.EventData
+  titleKey: event.tomb.title
+  textKey: event.tomb.description
+  image: {fileID: 21300000, guid: dcfdd18f44043db419ec0cbce6604b8b, type: 3}
+  options:
+  - labelKey: event.tomb.search
+    resultKey: event.tomb.search.result
+    outcomes:
+    - type: 0
+      amount: 35
+      card: {fileID: 0}
+    - type: 3
+      amount: 7
+      card: {fileID: 0}
+  - labelKey: event.tomb.pray
+    resultKey: event.tomb.pray.result
+    outcomes:
+    - type: 6
+      amount: 1
+      card: {fileID: 11400000, guid: d2a4f3611357ba9448e9a3b5ab939db6, type: 2}
+  - labelKey: event.tomb.leave
+    resultKey: event.tomb.leave.result
+    outcomes: []

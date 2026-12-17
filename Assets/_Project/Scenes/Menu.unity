@@ -377,10 +377,8 @@ MonoBehaviour:
   versionText: {fileID: 1643155771}
   illustrationFrame: {fileID: 584095613}
   illustration: {fileID: 1713623571}
-  selectedColor: {r: 0.9019608, g: 0.75686276, b: 0.2901961, a: 1}
-  unselectedColor: {r: 0.22745098, g: 0.22745098, b: 0.26666668, a: 1}
-  selectedTextColor: {r: 0.12156863, g: 0.101960786, b: 0.09019608, a: 1}
-  unselectedTextColor: {r: 0.95686275, g: 0.94509804, b: 0.91764706, a: 1}
+  catalanStyle: {fileID: 1771167932}
+  englishStyle: {fileID: 713477322}
 --- !u!1 &390799304
 GameObject:
   m_ObjectHideFlags: 0

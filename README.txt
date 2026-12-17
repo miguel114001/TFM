@@ -26,6 +26,9 @@ Imatges
                                   flames. Pàg. 252.
     Ànima rancorosa               Vida de sant Germà: dimoni amb
                                   banyes. Pàg. 168.
+    Ànima en pena                 Commemoració dels difunts: una 
+                                  ànima sola enmig de les flames. 
+                                  Pàg. 252.
     Elit: cavallers               Vida de sant Guillem: cavallers
                                   armats. Pàg. 132.
     Elit: botxí                   Vida de santa Cristina: botxí
@@ -101,6 +104,15 @@ Imatges
     L'abadessa                    Vida de santa Taïs: la santa
                                   a la porta d'un edifici
                                   emmurallat. Pàg. 282.
+ La tomba oberta               Judici Final: els morts que
+                               surten de les tombes. Pàg. 5.
+                               (S'han esborrat algunes taques
+                               del paper.)
+ La trompeta del Judici        Judici Final: l'àngel que
+                               toca la trompeta. Pàg. 5.
+                               (S'han esborrat el text de la
+                               filactèria, el filet del marc
+                               i algunes taques del paper.)
 Pantalla de títol
     Il·lustració                  Judici Final: Crist jutge, la
                                   Mare de Déu i sant Joan, i els

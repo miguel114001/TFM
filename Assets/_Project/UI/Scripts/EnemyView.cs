@@ -29,6 +29,7 @@ namespace AnadaEterna.UI
         [SerializeField] private Color targetableColor = new Color(1f, 1f, 1f, 0.5f);
         [SerializeField] private Color hoveredColor = new Color(1f, 0.92f, 0.2f, 1f);
         [SerializeField] private Color actingColor = new Color(1f, 0.3f, 0.2f, 1f);
+
         private CombatEnemy enemy;
         private CombatCharacter opponent;
         private bool hovered;

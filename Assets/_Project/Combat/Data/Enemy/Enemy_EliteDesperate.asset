@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 998b684d7e87ab040a09ec7eb3ca676f, type: 3}
   m_Name: Enemy_EliteDesperate
   m_EditorClassIdentifier: Assembly-CSharp::AnadaEterna.Combat.EnemyData
-  maxHealth: 60
+  maxHealth: 66
   actions:
   - {fileID: 11400000, guid: 20fff4856964262409656438c4f41a44, type: 2}
   - {fileID: 11400000, guid: 3cdd65aceb35d08469c8885888d42c89, type: 2}
-  behaviour: {fileID: 11400000, guid: 7faa6badab8155e4c99b2846651cd9b4, type: 2}
+  - {fileID: 11400000, guid: e2eef41aa9466e045813cb5213e5b1f5, type: 2}
+  behaviour: {fileID: 11400000, guid: 11b4e23a64a627b4bbd0dc1cd77b4e2f, type: 2}
   enemyNameKey: enemy.eliteDesperate.name
   enemySprite: {fileID: 21300000, guid: a1c926c0ea5ee5d42abd0e24ee37efa1, type: 3}
   goldReward: 30
