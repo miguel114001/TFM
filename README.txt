@@ -174,7 +174,7 @@ Icones
 Tipografies
   Llicència: SIL Open Font License 1.1 - https://openfontlicense.org
   Les llicències completes s'inclouen a la carpeta Fonts/
-  (EBGaramond-OFL.txt i AlegreyaSans-OFL.txt).
+  (EBGaramond/OFL.txt i Alegreya_Sans/OFL.txt).
   Modificacions: conversió a Font Asset de TextMeshPro (Unity).
  
     Títols i noms                 EB Garamond, de Georg Duffner i
